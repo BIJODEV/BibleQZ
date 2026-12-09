@@ -35,7 +35,7 @@ const KnowMyChurchPromo = () => {
 
         <ul className="lg:col-span-6 lg:col-start-7 grid gap-y-10 gap-x-10 sm:grid-cols-2 content-center">
           {MODULES.map(({ label, desc }, i) => (
-            <li key={label} className="reveal" style={{ transitionDelay: `${i * 70}ms` }}>
+            <li key={label} className="reveal" style={{ transitionDelay: `${i * 50}ms` }}>
               <h3 className="font-display text-2xl md:text-3xl leading-tight text-ink">{label}</h3>
               <p className="mt-2 text-[17px] leading-relaxed text-ink/85">{desc}</p>
             </li>

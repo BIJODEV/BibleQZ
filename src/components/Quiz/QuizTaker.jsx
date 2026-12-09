@@ -279,7 +279,7 @@ const QuizTaker = () => {
           className="w-full bg-slate-200 rounded-full h-3 overflow-hidden"
         >
           <div
-            className="bg-brand-blue h-3 rounded-full transition-all duration-300"
+            className="bg-brand-blue h-3 rounded-full transition-[width] duration-500 ease-in-out"
             style={{ width: `${progress}%` }}
           ></div>
         </div>
@@ -287,8 +287,13 @@ const QuizTaker = () => {
 
       {/* Quiz Card */}
       <div className="bg-white border border-mist rounded-2xl shadow-sm p-6 sm:p-8">
+        {/* Keyed by question: the card stays, its contents arrive fresh for each question. */}
+        <div key={currentQuestion} className="animate-stage-in">
         <div className="mb-8">
-          <h1 className="text-xl sm:text-2xl font-heading font-bold text-ink mb-4 leading-tight">
+          <h1
+            className="text-xl sm:text-2xl font-heading font-bold text-ink mb-4 leading-tight animate-rise-in"
+            style={{ animationDelay: '60ms' }}
+          >
             {question.question}
           </h1>
           <div className="text-sm font-medium text-slate-body bg-slate-50 border border-mist inline-flex px-4 py-1.5 rounded-full">
@@ -297,7 +302,12 @@ const QuizTaker = () => {
         </div>
 
         {/* Options */}
-        <div className="space-y-4 mb-10" role="group" aria-label="Answer options">
+        <div
+          className="space-y-4 mb-10 stagger-in"
+          style={{ '--stagger-base': '120ms' }}
+          role="group"
+          aria-label="Answer options"
+        >
           {activeOptions.map((option, index) => {
             const isSelected = answers[currentQuestion] === index;
             return (
@@ -306,7 +316,7 @@ const QuizTaker = () => {
                 key={index}
                 aria-pressed={isSelected}
                 onClick={() => handleAnswerSelect(index)}
-                className={`w-full p-4 sm:p-5 text-left rounded-xl border-2 transition-all duration-200 flex items-center space-x-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
+                className={`w-full p-4 sm:p-5 text-left rounded-xl border-2 transition-[border-color,background-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] flex items-center space-x-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
                   isSelected
                     ? 'border-brand-blue bg-brand-blue/5 text-brand-blue shadow-sm'
                     : 'border-mist bg-white hover:border-brand-blue/40 hover:bg-slate-50 text-ink'
@@ -317,12 +327,17 @@ const QuizTaker = () => {
                     ? 'border-brand-blue bg-brand-blue text-white'
                     : 'border-mist bg-white text-slate-body'
                 }`}>
-                  {optionLabels[index]}
+                  {isSelected ? (
+                    <span key="picked" className="animate-pop-in">{optionLabels[index]}</span>
+                  ) : (
+                    optionLabels[index]
+                  )}
                 </div>
                 <span className={`text-base sm:text-lg ${isSelected ? 'font-medium' : ''}`}>{option}</span>
               </button>
             );
           })}
+        </div>
         </div>
 
         {/* Navigation */}

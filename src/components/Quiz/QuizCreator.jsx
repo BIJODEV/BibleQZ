@@ -8,7 +8,7 @@ import Input from '../UI/Input';
 import QuestionCard from './QuestionCard';
 import QuizResultsDashboard from './QuizResultsDashboard';
 import QuizHistory from './QuizHistory';
-import { useSlidingIndicator } from '../UI/motion';
+import { useSlidingIndicator, EXIT_MS, prefersReducedMotion } from '../UI/motion';
 
 // Question limits
 const MAX_QUESTIONS = 35;
@@ -58,6 +58,9 @@ const QuizCreator = () => {
   );
   const [creatingQuiz, setCreatingQuiz] = useState(false);
   const tabs = useSlidingIndicator(activeTab);
+  // Questions added in this visit rise in; a removed one shrinks away before it leaves the list.
+  const [addedIds, setAddedIds] = useState(() => new Set());
+  const [leavingIds, setLeavingIds] = useState(() => new Set());
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
@@ -85,9 +88,11 @@ const QuizCreator = () => {
       toast.info(`Tip: Shorter quizzes (under ${WARNING_THRESHOLD} questions) keep group participation higher.`);
     }
 
+    const fresh = createEmptyQuestion();
+    setAddedIds((prev) => new Set(prev).add(fresh.id));
     setQuiz((prev) => ({
       ...prev,
-      questions: [...prev.questions, createEmptyQuestion()],
+      questions: [...prev.questions, fresh],
     }));
   };
 
@@ -100,12 +105,24 @@ const QuizCreator = () => {
   };
 
   const removeQuestion = (questionId) => {
-    if (quiz.questions.length > 1) {
+    if (quiz.questions.length - leavingIds.size <= 1 || leavingIds.has(questionId)) return;
+    const drop = () => {
       setQuiz((prev) => ({
         ...prev,
         questions: prev.questions.filter((q) => q.id !== questionId),
       }));
+      setLeavingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(questionId);
+        return next;
+      });
+    };
+    if (prefersReducedMotion()) {
+      drop();
+      return;
     }
+    setLeavingIds((prev) => new Set(prev).add(questionId));
+    setTimeout(drop, EXIT_MS);
   };
 
   const updateOption = (questionId, optionIndex, value) => {
@@ -357,6 +374,13 @@ const QuizCreator = () => {
                   {quiz.questions.map((question, index) => (
                     <QuestionCard
                       key={question.id}
+                      motionClass={
+                        leavingIds.has(question.id)
+                          ? 'animate-shrink-out pointer-events-none'
+                          : addedIds.has(question.id)
+                            ? 'animate-rise-in'
+                            : ''
+                      }
                       question={question}
                       index={index}
                       totalQuestions={count}
@@ -390,7 +414,7 @@ const QuizCreator = () => {
                   {checklist.map((c) => (
                     <li key={c.label} className="flex items-start gap-3 text-base">
                       {c.done ? (
-                        <CheckCircle2 className="w-6 h-6 flex-shrink-0 text-emerald-600" aria-label="Done" />
+                        <CheckCircle2 className="w-6 h-6 flex-shrink-0 text-emerald-600 animate-pop-in" aria-label="Done" />
                       ) : (
                         <Circle className="w-6 h-6 flex-shrink-0 text-ink/30" aria-label="Still to do" />
                       )}

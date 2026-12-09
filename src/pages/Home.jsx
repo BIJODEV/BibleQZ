@@ -113,13 +113,13 @@ const Home = () => {
             </p>
             <ul className="mt-10 space-y-5">
               {QUIZ_POINTS.map((p, i) => (
-                <li key={p.title} className="reveal text-[17px] leading-relaxed" style={delay(160 + i * 70)}>
+                <li key={p.title} className="reveal text-[17px] leading-relaxed" style={delay(160 + i * 50)}>
                   <span className="font-semibold text-ink">{p.title}.</span>{' '}
                   <span className="text-ink/80">{p.desc}</span>
                 </li>
               ))}
             </ul>
-            <div className="reveal mt-10" style={delay(460)}>
+            <div className="reveal mt-10" style={delay(360)}>
               <Button as={Link} to="/create" size="lg" className="!shadow-none">
                 {user ? 'Create a quiz' : 'Create a free quiz'}
                 <ArrowRight className="w-4 h-4" />
@@ -151,7 +151,7 @@ const Home = () => {
               <li
                 key={s.line}
                 className={`reveal ${i === 1 ? 'md:ml-[16.66%]' : ''} ${i === 2 ? 'md:ml-[33.33%]' : ''}`}
-                style={delay(i * 90)}
+                style={delay(i * 50)}
               >
                 <h3
                   className={`font-display text-[2.4rem] md:text-7xl leading-none tracking-[-0.015em] ${
@@ -177,7 +177,7 @@ const Home = () => {
           </div>
           <ul className="lg:col-span-8 grid gap-x-12 gap-y-12 sm:grid-cols-2">
             {MINISTRIES.map((m, i) => (
-              <li key={m.name} className="reveal" style={delay((i % 2) * 90)}>
+              <li key={m.name} className="reveal" style={delay((i % 2) * 50)}>
                 <h3 className="font-display text-3xl md:text-[2.5rem] leading-tight text-ink">{m.name}</h3>
                 <p className="mt-2 text-[17px] leading-relaxed text-ink/85">{m.desc}</p>
               </li>
@@ -207,7 +207,7 @@ const Home = () => {
           </div>
           <ul className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
             {GAMES.map((g, i) => (
-              <li key={g.name} className="reveal" style={delay(i * 60)}>
+              <li key={g.name} className="reveal" style={delay(i * 50)}>
                 <Link
                   to="/games"
                   className={`${g.color} group flex flex-col justify-between h-40 md:h-56 rounded-2xl p-5 md:p-7 text-white transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night`}

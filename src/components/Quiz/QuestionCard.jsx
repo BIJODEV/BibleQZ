@@ -1,6 +1,7 @@
 import React from 'react';
 import { Trash2, Check } from 'lucide-react';
 import Input from '../UI/Input';
+import { useSlidingIndicator } from '../UI/motion';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -12,14 +13,16 @@ const QuestionCard = ({
   onRemove,
   onOptionUpdate,
   onNumberOfOptionsChange,
+  motionClass = '',
 }) => {
   const activeCount = question.numberOfOptions || 4;
+  const counter = useSlidingIndicator(activeCount);
   const questionTextId = `question-text-${question.id}`;
   const explanationId = `question-explanation-${question.id}`;
   const countLabelId = `question-options-count-${question.id}`;
 
   return (
-    <section className="bg-white rounded-2xl p-5 sm:p-7" aria-labelledby={`question-heading-${question.id}`}>
+    <section className={`bg-white rounded-2xl p-5 sm:p-7 ${motionClass}`} aria-labelledby={`question-heading-${question.id}`}>
       <div className="flex items-center justify-between gap-3">
         <h3 id={`question-heading-${question.id}`} className="text-xl font-semibold">
           Question {index + 1}
@@ -63,15 +66,22 @@ const QuestionCard = ({
             <span id={countLabelId} className="text-sm text-ink/75">
               How many
             </span>
-            <div role="group" aria-labelledby={countLabelId} className="flex gap-1 rounded-xl bg-paper-tone p-1">
+            <div
+              ref={counter.containerRef}
+              role="group"
+              aria-labelledby={countLabelId}
+              className="relative flex gap-1 rounded-xl bg-paper-tone p-1"
+            >
+              <span aria-hidden="true" className="rounded-lg bg-white" style={counter.indicatorStyle} />
               {[2, 3, 4].map((n) => (
                 <button
                   key={n}
                   type="button"
+                  data-seg={n}
                   aria-pressed={activeCount === n}
                   onClick={() => onNumberOfOptionsChange(n)}
-                  className={`w-11 h-10 rounded-lg text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
-                    activeCount === n ? 'bg-white text-ink' : 'text-ink/70 hover:text-ink'
+                  className={`relative w-11 h-10 rounded-lg text-base font-semibold transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+                    activeCount === n ? `text-ink ${counter.ready ? '' : 'bg-white'}` : 'text-ink/70 hover:text-ink'
                   }`}
                 >
                   {n}
@@ -81,7 +91,7 @@ const QuestionCard = ({
           </div>
         </div>
 
-        <div className="mt-4 space-y-2.5">
+        <div className="mt-4 space-y-2.5 stagger-in">
           {question.options.slice(0, activeCount).map((option, optionIndex) => {
             const letter = LETTERS[optionIndex];
             const optionInputId = `question-${question.id}-option-${optionIndex}`;
@@ -89,7 +99,7 @@ const QuestionCard = ({
             return (
               <div
                 key={optionIndex}
-                className={`flex items-center gap-3 rounded-xl p-2 pl-3 transition-colors ${
+                className={`flex items-center gap-3 rounded-xl p-2 pl-3 transition-colors duration-200 ${
                   isCorrect ? 'bg-emerald-50' : 'bg-paper-tone'
                 }`}
               >
@@ -108,7 +118,7 @@ const QuestionCard = ({
                       isCorrect ? 'bg-emerald-600 text-white' : 'bg-white text-ink/70 hover:text-ink'
                     }`}
                   >
-                    {isCorrect ? <Check className="w-5 h-5" /> : letter}
+                    {isCorrect ? <Check className="w-5 h-5 animate-pop-in" /> : letter}
                   </span>
                 </label>
                 <label htmlFor={optionInputId} className="sr-only">
