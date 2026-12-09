@@ -209,7 +209,11 @@ const ScrambledChapters = ({ onBack, teamMode, teams, setTeams, currentTeam, set
       <TimerBar seconds={timeLeft} total={ROUND_SECONDS} />
 
       <h1 className="sr-only">Unscramble the word</h1>
-      <div className="mt-10 flex flex-wrap gap-2 md:gap-3" aria-label={`Jumbled letters: ${jumbled.split('').join(' ')}`}>
+      <div
+        key={index}
+        className="mt-10 flex flex-wrap gap-2 md:gap-3 stagger-in"
+        aria-label={`Jumbled letters: ${jumbled.split('').join(' ')}`}
+      >
         {jumbled.split('').map((ch, i) => (
           <span
             key={`${index}-${i}`}
@@ -240,15 +244,18 @@ const ScrambledChapters = ({ onBack, teamMode, teams, setTeams, currentTeam, set
               Skip
             </DarkButton>
             <p className="text-lg text-white/85" aria-live="polite">
-              {flash?.kind === 'right' && (
-                <>
-                  <span className="font-semibold text-emerald-300">{flash.word}</span> is right. +{POINTS_PER_WORD}
-                </>
-              )}
-              {flash?.kind === 'skip' && (
-                <>
-                  Skipped. It was <span className="font-semibold text-white">{flash.word}</span>.
-                </>
+              {flash && (
+                <span key={`${flash.kind}-${flash.word}`} className="inline-block animate-pop-in motion-reduce:animate-none">
+                  {flash.kind === 'right' ? (
+                    <>
+                      <span className="font-semibold text-emerald-300">{flash.word}</span> is right. +{POINTS_PER_WORD}
+                    </>
+                  ) : (
+                    <>
+                      Skipped. It was <span className="font-semibold text-white">{flash.word}</span>.
+                    </>
+                  )}
+                </span>
               )}
             </p>
           </div>

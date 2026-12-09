@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { useSlidingIndicator } from '../../UI/motion';
 import GameShell, { TEAM_STYLES } from './GameShell';
+import { AnimatedNumber, CountUpText } from './ScoreFlight';
 
 const PHOTO = (id, w) => `${process.env.PUBLIC_URL}/verses/${id}-${w}.webp`;
 
@@ -133,7 +134,7 @@ export const ResultsScreen = ({
         className="absolute inset-0 -z-10 h-full w-full object-cover"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/70 to-night/30" aria-hidden="true" />
-      <div className="container mx-auto px-4 py-14 md:py-20">
+      <div className="container mx-auto px-4 py-14 md:py-20 stagger-in">
         <p className="text-lg text-white/85">
           {gameName}
           {detail ? ` · ${detail}` : ''}
@@ -147,7 +148,9 @@ export const ResultsScreen = ({
               {['teamA', 'teamB'].map((k) => (
                 <div key={k} className={`rounded-2xl px-6 py-4 ${k === winner ? TEAM_STYLES[k].solid : 'bg-white/10'}`}>
                   <p className="text-base font-semibold">{TEAM_STYLES[k].name}</p>
-                  <p className="text-4xl font-bold tabular-nums">{teams[k]}</p>
+                  <p className="text-4xl font-bold tabular-nums">
+                    <AnimatedNumber value={teams[k]} from={0} duration={900} />
+                  </p>
                 </div>
               ))}
             </div>
@@ -155,7 +158,9 @@ export const ResultsScreen = ({
           </>
         ) : (
           <>
-            <h1 className="mt-3 font-display text-6xl md:text-8xl leading-none tracking-[-0.02em] tabular-nums">{soloHeadline}</h1>
+            <h1 className="mt-3 font-display text-6xl md:text-8xl leading-none tracking-[-0.02em] tabular-nums">
+              <CountUpText text={soloHeadline} />
+            </h1>
             {soloLine && <p className="mt-5 text-xl md:text-2xl text-white/90">{soloLine}</p>}
           </>
         )}
@@ -194,7 +199,10 @@ export const TimerBar = ({ seconds, total, label = 'Time left' }) => {
 /* "It's this team's turn", shown above the thing being guessed. */
 export const TurnChip = ({ team }) =>
   team ? (
-    <span className={`rounded-full px-4 py-1.5 text-base font-semibold text-white ${TEAM_STYLES[team].solid}`}>
+    <span
+      key={team}
+      className={`rounded-full px-4 py-1.5 text-base font-semibold text-white animate-pop-in motion-reduce:animate-none ${TEAM_STYLES[team].solid}`}
+    >
       {TEAM_STYLES[team].name}’s turn
     </span>
   ) : null;

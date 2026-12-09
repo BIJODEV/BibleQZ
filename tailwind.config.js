@@ -54,12 +54,26 @@ module.exports = {
           from: { opacity: '0', transform: 'translateY(8px)' },
           to: { opacity: '1', transform: 'none' },
         },
+        // A new screen: the container moves first, its parts follow (see .stagger-in in index.css).
+        'stage-in': {
+          from: { opacity: '0', transform: 'translateY(16px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        // A right answer: the one place a little overshoot is welcome.
+        'correct-pop': {
+          '0%': { transform: 'scale(1)' },
+          '40%': { transform: 'scale(1.045)' },
+          '70%': { transform: 'scale(0.99)' },
+          '100%': { transform: 'scale(1)' },
+        },
       },
       animation: {
         'pop-in': 'pop-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both',
         'drop-in': 'drop-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both',
         'shrink-out': 'shrink-out 150ms cubic-bezier(0.5, 0, 0.75, 0) both',
         'rise-in': 'rise-in 250ms cubic-bezier(0.25, 1, 0.5, 1) both',
+        'stage-in': 'stage-in 300ms cubic-bezier(0.25, 1, 0.5, 1) both',
+        'correct-pop': 'correct-pop 420ms cubic-bezier(0.25, 1, 0.5, 1) both',
       },
     },
   },

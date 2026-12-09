@@ -245,13 +245,13 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
           )}
 
           <h1 className="sr-only">Who am I?</h1>
-          <ol className="mt-8 space-y-4" lang={lang}>
+          <ol key={index} className="mt-8 space-y-4" lang={lang}>
             {character.clues.slice(0, clueIndex + 1).map((clue, i) => {
               const latest = i === clueIndex;
               return (
                 <li
                   key={i}
-                  className={`${clueClass} ${
+                  className={`${clueClass} animate-rise-in motion-reduce:animate-none transition-[color,font-size] duration-300 ease-out ${
                     latest ? 'text-[clamp(1.75rem,1.1rem+2vw,3rem)] text-white' : 'text-[clamp(1.125rem,1rem+0.6vw,1.5rem)] text-white/60'
                   }`}
                 >
@@ -263,7 +263,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
 
           <div className="mt-10 max-w-2xl" aria-live="polite">
             {outcome ? (
-              <div className="rounded-2xl bg-white/10 p-6">
+              <div className="rounded-2xl bg-white/10 p-6 origin-top animate-pop-in motion-reduce:animate-none">
                 <p className="text-xl md:text-2xl">
                   {outcome.kind === 'right' ? 'Right, it’s ' : 'It was '}
                   <span className="font-bold text-amber-300" lang={lang}>

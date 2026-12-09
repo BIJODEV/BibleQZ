@@ -206,21 +206,23 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
           {!outcome && <TimerBar seconds={timer} total={ROUND_SECONDS} />}
 
           <h1 className="sr-only">Name the story told in emojis</h1>
-          <p className="mt-10 text-6xl md:text-8xl leading-tight tracking-[0.08em] break-words" role="img" aria-label={`Emojis: ${parable.emojis}`}>
+          <p key={round} className="mt-10 text-6xl md:text-8xl leading-tight tracking-[0.08em] break-words animate-rise-in motion-reduce:animate-none" style={{ animationDelay: '60ms' }} role="img" aria-label={`Emojis: ${parable.emojis}`}>
             {parable.emojis}
           </p>
 
           {cluesShown > 0 && !outcome && (
             <ol className="mt-8 space-y-2 text-xl text-white/90 list-decimal pl-6 marker:text-white/50" lang={lang}>
               {parable.clues.slice(0, cluesShown).map((c, i) => (
-                <li key={i}>{c}</li>
+                <li key={i} className="animate-rise-in motion-reduce:animate-none">
+                  {c}
+                </li>
               ))}
             </ol>
           )}
 
           <div className="mt-10 max-w-2xl" aria-live="polite">
             {outcome ? (
-              <div className="rounded-2xl bg-white/10 p-6">
+              <div className="rounded-2xl bg-white/10 p-6 origin-top animate-pop-in motion-reduce:animate-none">
                 <p className="text-xl md:text-2xl">
                   {outcome.kind === 'right' ? 'Right: ' : 'It was '}
                   <span className="font-bold text-rose-300" lang={lang}>

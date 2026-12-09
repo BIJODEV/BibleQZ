@@ -242,7 +242,11 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
             ) : (
               <>
                 <div className="min-h-[2rem] mb-3" aria-live="assertive">
-                  {feedback && <p className="text-lg font-medium text-amber-200">{feedback}</p>}
+                  {feedback && (
+                    <p key={feedback} className="text-lg font-medium text-amber-200 animate-rise-in motion-reduce:animate-none">
+                      {feedback}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <DarkButton onClick={check}>

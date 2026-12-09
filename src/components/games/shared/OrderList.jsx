@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { prefersReducedMotion, STAGGER_MS } from '../../UI/motion';
 import { ArrowUp, ArrowDown, Check, X } from 'lucide-react';
 
 export const moveItem = (list, from, to) => {
@@ -33,6 +34,51 @@ const OrderList = ({ items, getKey, getLabel, renderDetail, onChange, accent = '
   const [dropAt, setDropAt] = useState(null);
   const [announcement, setAnnouncement] = useState('');
   const readOnly = !onChange;
+
+  /*
+   * Rows glide to their new places instead of jumping (FLIP: measure, then play the difference).
+   * Each move winds up a touch away from where it is going, stretches along its path, and bows
+   * sideways, so two swapped rows pass each other on curves. On first show the rows arrive 50ms apart.
+   */
+  const rowRefs = useRef(new Map());
+  const lastTops = useRef(null);
+  useLayoutEffect(() => {
+    const reduce = prefersReducedMotion();
+    const first = lastTops.current === null;
+    const tops = new Map();
+    let i = 0;
+    rowRefs.current.forEach((el, key) => {
+      const top = el.offsetTop;
+      tops.set(key, top);
+      if (reduce || !el.animate) return;
+      if (first) {
+        el.animate(
+          [
+            { opacity: 0, transform: 'translateY(10px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 250, delay: 80 + i * STAGGER_MS, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'backwards' }
+        );
+        i += 1;
+        return;
+      }
+      const prev = lastTops.current.get(key);
+      if (prev === undefined || prev === top) return;
+      const dy = prev - top; // where it was, relative to where it is now
+      const dir = Math.sign(dy);
+      const bow = -dir * 14; // rows going up bow one way, rows going down the other
+      el.animate(
+        [
+          { transform: `translate(0, ${dy}px)` },
+          { transform: `translate(0, ${dy + dir * 5}px) scale(0.98)`, offset: 0.14 },
+          { transform: `translate(${bow}px, ${dy * 0.45}px) scale(0.985, 1.04)`, offset: 0.55 },
+          { transform: 'none' },
+        ],
+        { duration: 360, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }
+      );
+    });
+    lastTops.current = tops;
+  }, [items]);
 
   const nudge = (index, to) => {
     if (to < 0 || to >= items.length) return;
@@ -81,6 +127,10 @@ const OrderList = ({ items, getKey, getLabel, renderDetail, onChange, accent = '
           return (
             <li
               key={key}
+              ref={(el) => {
+                if (el) rowRefs.current.set(key, el);
+                else rowRefs.current.delete(key);
+              }}
               draggable={!readOnly}
               onDragStart={(e) => {
                 setDragFrom(index);
@@ -103,7 +153,9 @@ const OrderList = ({ items, getKey, getLabel, renderDetail, onChange, accent = '
                 endDrag();
               }}
               onDragEnd={endDrag}
-              className={`flex items-stretch gap-2 rounded-2xl transition-[background-color,box-shadow,opacity] duration-200 ${rowTone} ${
+              className={`relative flex items-stretch gap-2 rounded-2xl transition-[background-color,box-shadow,opacity,transform] duration-200 ease-out ${rowTone} ${
+                selected ? 'z-10 scale-[1.02] motion-reduce:scale-100' : ''
+              } ${
                 dropAt === index && dragFrom !== index ? 'ring-2 ring-white' : ''
               } ${dragFrom === index ? 'opacity-50' : ''} ${readOnly ? '' : 'cursor-grab active:cursor-grabbing'}`}
             >

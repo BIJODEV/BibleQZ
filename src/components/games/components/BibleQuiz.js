@@ -271,7 +271,8 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
       currentTeam={currentTeam}
     >
       <div className="container mx-auto px-4 py-10 md:py-16 w-full">
-        <div className="max-w-4xl">
+        {/* Each question arrives as a unit, then its parts: the question, then the answers 50ms apart. */}
+        <div key={currentQuestionIndex} className="max-w-4xl animate-stage-in motion-reduce:animate-none">
           <div className="flex flex-wrap items-center gap-3 mb-5">
             <TurnChip team={turnTeam} />
             {current.book && <span className="text-base text-white/75">{current.book}</span>}
@@ -279,16 +280,22 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
 
           <h1
             lang={isMalayalam ? 'ml' : undefined}
-            className={
+            style={{ animationDelay: '60ms' }}
+            className={`animate-rise-in motion-reduce:animate-none ${
               isMalayalam
                 ? 'font-semibold text-[clamp(1.5rem,1rem+1.6vw,2.5rem)] leading-snug'
                 : 'font-display text-[clamp(2rem,1.2rem+2.4vw,3.5rem)] leading-[1.1] tracking-[-0.01em] [text-wrap:balance]'
-            }
+            }`}
           >
             {current.question}
           </h1>
 
-          <div className="mt-8 md:mt-10 grid gap-3 md:grid-cols-2" role="group" aria-label="Answers">
+          <div
+            className="mt-8 md:mt-10 grid gap-3 md:grid-cols-2 stagger-in"
+            style={{ '--stagger-base': '120ms' }}
+            role="group"
+            aria-label="Answers"
+          >
             {current.options.map((option, i) => {
               let state = 'idle';
               if (answered) {
@@ -313,7 +320,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
 
           <div className="mt-6 min-h-[2rem]" aria-live="polite">
             {answered ? (
-              <div className="rounded-2xl bg-white/10 p-5 md:p-6">
+              <div className="rounded-2xl bg-white/10 p-5 md:p-6 origin-top animate-pop-in motion-reduce:animate-none">
                 <p className="text-xl font-semibold">
                   {gotIt ? 'Correct.' : <>Not quite. It’s <span lang={isMalayalam ? 'ml' : undefined}>{rightAnswer}</span>.</>}
                   {teamMode && gotIt && (
