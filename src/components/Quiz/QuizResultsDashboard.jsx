@@ -1,21 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { Activity, RefreshCw, Download, Trash2, BarChart2 } from 'lucide-react';
 import { listenToQuizResults } from '../../utils/firebaseQuiz';
-import { getStoredQuizResults, clearQuizResults } from '../../utils/quizEncoder'; 
+import { getStoredQuizResults, clearQuizResults } from '../../utils/quizEncoder';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../UI/Button';
 
 const QuizResultsDashboard = ({ quizId, quizTitle, isFirebase = false }) => {
+  const { toast } = useToast();
   const [results, setResults] = useState([]);
   const [showExport, setShowExport] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!quizId) return;
 
     if (isFirebase) {
-      console.log('Setting up Firebase listener for quiz:', quizId);
       const unsubscribe = listenToQuizResults(quizId, (firebaseResults) => {
-        console.log('Firebase results received:', firebaseResults);
         setResults(firebaseResults || []);
         setLoading(false);
       });
@@ -34,15 +35,12 @@ const QuizResultsDashboard = ({ quizId, quizTitle, isFirebase = false }) => {
     setLoading(false);
   };
 
-  const clearResults = async () => {
-    if (window.confirm('Are you sure you want to clear all results? This cannot be undone.')) {
-      if (isFirebase) {
-        alert('To clear Firebase results, you need to delete them manually from the Firebase console for now.');
-      } else {
-        clearQuizResults(quizId);
-        setResults([]);
-      }
-    }
+  const handleClearResults = () => {
+    if (isFirebase) return;
+    clearQuizResults(quizId);
+    setResults([]);
+    setConfirmClear(false);
+    toast.success('Local results cleared.');
   };
   
   const exportToCSV = () => {
@@ -114,27 +112,43 @@ const QuizResultsDashboard = ({ quizId, quizTitle, isFirebase = false }) => {
         </h2>
 
         <div className="flex flex-wrap justify-center sm:justify-end gap-2">
+          {!isFirebase && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={loadResults}
+            >
+              <RefreshCw className="w-4 h-4" /> Refresh
+            </Button>
+          )}
           <Button
             variant="secondary"
-            onClick={isFirebase ? () => window.location.reload() : loadResults}
-            className="text-sm sm:text-base flex items-center gap-2"
-          >
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </Button>
-          <Button
-            variant="secondary"
+            size="md"
             onClick={() => setShowExport(!showExport)}
-            className="text-sm sm:text-base flex items-center gap-2"
+            aria-expanded={showExport}
           >
             <Download className="w-4 h-4" /> Export
           </Button>
-          <Button
-            variant="danger" // Assuming your Button component supports a danger variant
-            onClick={clearResults}
-            className="text-sm sm:text-base flex items-center gap-2"
-          >
-            <Trash2 className="w-4 h-4" /> Clear
-          </Button>
+          {!isFirebase && results.length > 0 && (
+            confirmClear ? (
+              <div className="flex items-center gap-2">
+                <Button variant="danger" size="md" onClick={handleClearResults}>
+                  Confirm Clear
+                </Button>
+                <Button variant="secondary" size="md" onClick={() => setConfirmClear(false)}>
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="danger"
+                size="md"
+                onClick={() => setConfirmClear(true)}
+              >
+                <Trash2 className="w-4 h-4" /> Clear
+              </Button>
+            )
+          )}
         </div>
       </div>
 

@@ -1,7 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import MetaTags from './components/SEO/MetaTags'; // Import your MetaTags component
+import { ToastProvider } from './contexts/ToastContext';
+import MetaTags from './components/SEO/MetaTags';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
@@ -11,6 +12,7 @@ import CreateQuiz from './pages/CreateQuiz';
 import TakeQuiz from './pages/TakeQuiz';
 import Results from './pages/Results';
 import ImportResults from './pages/ImportResults';
+import NotFound from './pages/NotFound';
 import GamesApp from './components/games/GamesApp';
 
 import './index.css';
@@ -24,30 +26,33 @@ function App() {
         keywords="bible quiz, bible games, scripture, christian, bible study, church games"
       />
       <AuthProvider>
-        <Router>
-          <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
-            <Header />
-            <main className="flex-grow">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/quiz" element={<TakeQuiz />} />
-                <Route path="/results" element={<Results />} />
-                <Route path="/import-results" element={<ImportResults />} />
-                <Route path="/games" element={<GamesApp />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route 
-                  path="/create" 
-                  element={
-                    <ProtectedRoute>
-                      <CreateQuiz />
-                    </ProtectedRoute>
-                  } 
-                />
-              </Routes>
-            </main>
-            <Footer />
-          </div>
-        </Router>
+        <ToastProvider>
+          <Router>
+            <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
+              <Header />
+              <main className="flex-grow">
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/quiz" element={<TakeQuiz />} />
+                  <Route path="/results" element={<Results />} />
+                  <Route path="/import-results" element={<ImportResults />} />
+                  <Route path="/games" element={<GamesApp />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route 
+                    path="/create" 
+                    element={
+                      <ProtectedRoute>
+                        <CreateQuiz />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </main>
+              <Footer />
+            </div>
+          </Router>
+        </ToastProvider>
       </AuthProvider>
     </>
   );

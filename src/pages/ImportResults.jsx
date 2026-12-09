@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import Button from '../components/UI/Button';
 import { importResults, decodeResultsFromSharing } from '../utils/quizEncoder';
@@ -35,7 +36,7 @@ const ImportResults = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-tint-1 to-sky-tint-2 flex items-center justify-center p-4">
+    <div className="py-12 md:py-20 flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         <div className={`card text-center rounded-2xl border p-6 md:p-8 ${
           status === 'success' ? 'bg-green-50 border-green-200' : 
@@ -70,12 +71,12 @@ const ImportResults = () => {
             </div>
           )}
           
-          <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 justify-center">
-            <Button as="a" href="/create" variant="primary" className="w-full sm:w-auto px-6 py-2">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button as={Link} to="/create" variant="primary" className="w-full sm:w-auto px-6 py-2.5">
               Back to Quiz Creator
             </Button>
-            <Button variant="secondary" onClick={() => window.close()} className="w-full sm:w-auto px-6 py-2">
-              Close
+            <Button as={Link} to="/" variant="secondary" className="w-full sm:w-auto px-6 py-2.5">
+              Go Home
             </Button>
           </div>
         </div>

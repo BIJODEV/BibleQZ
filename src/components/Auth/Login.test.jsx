@@ -40,7 +40,7 @@ test('switches to the Phone OTP tab and shows a validation error when submitting
   mockAuth();
   render(<Login />);
 
-  fireEvent.click(screen.getByRole('button', { name: /phone otp/i }));
+  fireEvent.click(screen.getByRole('tab', { name: /phone otp/i }));
   fireEvent.click(screen.getByRole('button', { name: /send otp/i }));
 
   expect(screen.getByText(/please enter your phone number/i)).toBeInTheDocument();
@@ -51,7 +51,7 @@ test('sends a formatted OTP request when a phone number is entered', async () =>
   mockAuth({ sendOTP });
   render(<Login />);
 
-  fireEvent.click(screen.getByRole('button', { name: /phone otp/i }));
+  fireEvent.click(screen.getByRole('tab', { name: /phone otp/i }));
   fireEvent.change(screen.getByPlaceholderText(/enter your phone number/i), {
     target: { value: '9876543210' },
   });

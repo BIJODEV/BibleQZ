@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, BookOpen, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { getQuizFromFirestore, submitQuizResults } from '../../utils/firebaseQuiz';
+import { useToast } from '../../contexts/ToastContext';
 import Results from './Results';
 import Button from '../UI/Button';
+import Input from '../UI/Input';
 
 const QuizTaker = () => {
+  const { toast } = useToast();
   const [userName, setUserName] = useState('');
   const [quiz, setQuiz] = useState(null);
   const [answers, setAnswers] = useState([]);
@@ -13,6 +16,7 @@ const QuizTaker = () => {
   const [showResults, setShowResults] = useState(false);
   const [quizStarted, setQuizStarted] = useState(false);
   const [error, setError] = useState('');
+  const [nameError, setNameError] = useState('');
   const [startTime, setStartTime] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   
@@ -54,12 +58,23 @@ const QuizTaker = () => {
     }
   };
 
-  const startQuiz = () => {
+  const startQuiz = (e) => {
+    if (e) e.preventDefault();
     if (!userName.trim()) {
-      alert('Please enter your name');
+      setNameError('Please enter your name to begin.');
       return;
     }
+    setNameError('');
     setQuizStarted(true);
+    setStartTime(Date.now());
+  };
+
+  const handleRetake = () => {
+    isSubmittingRef.current = false;
+    hasSubmittedRef.current = false;
+    setAnswers(new Array(quiz.questions.length).fill(null));
+    setCurrentQuestion(0);
+    setShowResults(false);
     setStartTime(Date.now());
   };
 
@@ -116,12 +131,12 @@ const QuizTaker = () => {
         hasSubmittedRef.current = true;
         setShowResults(true);
       } else {
-        alert('Failed to submit results. Please try again.');
+        toast.error('Failed to submit results. Please try again.');
         isSubmittingRef.current = false;
       }
-    } catch (error) {
-      console.error('Error submitting results:', error);
-      alert('An error occurred while submitting results. Please try again.');
+    } catch (err) {
+      console.error('Error submitting results:', err);
+      toast.error('An error occurred while submitting results. Please try again.');
       isSubmittingRef.current = false;
     } finally {
       setSubmitting(false);
@@ -147,11 +162,11 @@ const QuizTaker = () => {
       <div className="max-w-2xl mx-auto text-center py-16">
         <div className="bg-red-50 border border-red-200 p-8 rounded-2xl shadow-sm">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-heading font-bold text-red-800 mb-4">Invalid Quiz Link</h2>
+          <h1 className="text-2xl font-heading font-bold text-red-800 mb-4">Invalid Quiz Link</h1>
           <p className="text-red-600 mb-8">{error}</p>
-          <a href="/">
-            <Button variant="primary">Return to Home</Button>
-          </a>
+          <Button as={Link} to="/" variant="primary" className="px-6 py-3">
+            Return to Home
+          </Button>
         </div>
       </div>
     );
@@ -171,12 +186,12 @@ const QuizTaker = () => {
   if (!quizStarted) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white border border-mist rounded-2xl shadow-sm p-8 text-center">
+        <div className="bg-white border border-mist rounded-2xl shadow-sm p-6 sm:p-8 text-center">
           <div className="bg-brand-blue/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
             <BookOpen className="w-10 h-10 text-brand-blue" />
           </div>
           
-          <h1 className="text-3xl font-heading font-bold text-ink mb-6">
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-ink mb-6">
             {quiz.title}
           </h1>
           
@@ -191,27 +206,40 @@ const QuizTaker = () => {
             </div>
           </div>
 
-          <div className="mb-8">
-            <label className="block text-sm font-medium text-ink mb-2 text-left">
-              Enter Your Name *
-            </label>
-            <input
-              type="text"
-              value={userName}
-              onChange={(e) => setUserName(e.target.value)}
-              className="w-full p-4 border border-mist rounded-xl focus:ring-2 focus:ring-brand-blue focus:border-brand-blue text-lg outline-none transition-shadow"
-              placeholder="Your full name"
-            />
-          </div>
+          <form onSubmit={startQuiz} className="space-y-6">
+            <div className="text-left">
+              <label htmlFor="participant-name" className="block text-sm font-medium text-ink mb-2">
+                Enter Your Name *
+              </label>
+              <Input
+                id="participant-name"
+                type="text"
+                autoComplete="name"
+                value={userName}
+                onChange={(e) => {
+                  setNameError('');
+                  setUserName(e.target.value);
+                }}
+                className="p-4 text-base sm:text-lg"
+                placeholder="Your full name"
+                required
+              />
+              {nameError && (
+                <p role="alert" className="text-xs text-red-600 mt-1.5 font-medium">
+                  {nameError}
+                </p>
+              )}
+            </div>
 
-          <Button
-            variant="primary"
-            onClick={startQuiz}
-            disabled={!userName.trim()}
-            className="w-full py-4 text-lg"
-          >
-            Start Quiz
-          </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={!userName.trim()}
+              className="w-full py-4 text-lg"
+            >
+              Start Quiz
+            </Button>
+          </form>
         </div>
       </div>
     );
@@ -224,6 +252,7 @@ const QuizTaker = () => {
         answers={answers}
         userName={userName}
         startTime={startTime}
+        onRetake={handleRetake}
       />
     );
   }
@@ -241,7 +270,14 @@ const QuizTaker = () => {
           <span>Question {currentQuestion + 1} of {quiz.questions.length}</span>
           <span>{Math.round(progress)}% Complete</span>
         </div>
-        <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+        <div
+          role="progressbar"
+          aria-label="Quiz progress"
+          aria-valuenow={Math.round(progress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="w-full bg-slate-200 rounded-full h-3 overflow-hidden"
+        >
           <div
             className="bg-brand-blue h-3 rounded-full transition-all duration-300"
             style={{ width: `${progress}%` }}
@@ -252,23 +288,25 @@ const QuizTaker = () => {
       {/* Quiz Card */}
       <div className="bg-white border border-mist rounded-2xl shadow-sm p-6 sm:p-8">
         <div className="mb-8">
-          <h2 className="text-2xl font-heading font-bold text-ink mb-4 leading-tight">
+          <h1 className="text-xl sm:text-2xl font-heading font-bold text-ink mb-4 leading-tight">
             {question.question}
-          </h2>
+          </h1>
           <div className="text-sm font-medium text-slate-body bg-slate-50 border border-mist inline-flex px-4 py-1.5 rounded-full">
             Bible Passage: {quiz.passage}
           </div>
         </div>
 
         {/* Options */}
-        <div className="space-y-4 mb-10">
+        <div className="space-y-4 mb-10" role="group" aria-label="Answer options">
           {activeOptions.map((option, index) => {
             const isSelected = answers[currentQuestion] === index;
             return (
               <button
+                type="button"
                 key={index}
+                aria-pressed={isSelected}
                 onClick={() => handleAnswerSelect(index)}
-                className={`w-full p-4 sm:p-5 text-left rounded-xl border-2 transition-all duration-200 flex items-center space-x-4 outline-none ${
+                className={`w-full p-4 sm:p-5 text-left rounded-xl border-2 transition-all duration-200 flex items-center space-x-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
                   isSelected
                     ? 'border-brand-blue bg-brand-blue/5 text-brand-blue shadow-sm'
                     : 'border-mist bg-white hover:border-brand-blue/40 hover:bg-slate-50 text-ink'
@@ -283,7 +321,7 @@ const QuizTaker = () => {
                 </div>
                 <span className={`text-base sm:text-lg ${isSelected ? 'font-medium' : ''}`}>{option}</span>
               </button>
-            )
+            );
           })}
         </div>
 
@@ -293,7 +331,7 @@ const QuizTaker = () => {
             variant="secondary"
             onClick={prevQuestion}
             disabled={currentQuestion === 0}
-            className="flex items-center gap-2 px-6"
+            className="px-6 py-2.5"
           >
             <ArrowLeft className="w-4 h-4" /> Previous
           </Button>
@@ -302,7 +340,7 @@ const QuizTaker = () => {
             variant="primary"
             onClick={nextQuestion}
             disabled={answers[currentQuestion] === null || submitting}
-            className="flex items-center gap-2 px-8"
+            className="px-8 py-2.5"
           >
             {currentQuestion === quiz.questions.length - 1 
               ? (submitting ? 'Submitting...' : <>Finish Quiz <Check className="w-4 h-4" /></>)

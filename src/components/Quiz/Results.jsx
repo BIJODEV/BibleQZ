@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Trophy, Award, ThumbsUp, Star, CheckCircle, XCircle, RotateCcw, Home, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Trophy, Award, ThumbsUp, Star, CheckCircle, XCircle, RotateCcw, Home, BookOpen, Share2, Check } from 'lucide-react';
 import { encodeResultsForSharing } from '../../utils/quizEncoder';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../UI/Button';
 
-const Results = ({ quiz, answers, userName, startTime }) => {
+const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
+  const { toast } = useToast();
   const [score, setScore] = useState(0);
   const [resultsLink, setResultsLink] = useState('');
   const [copied, setCopied] = useState(false);
@@ -22,7 +25,7 @@ const Results = ({ quiz, answers, userName, startTime }) => {
   // Generate results link
   useEffect(() => {
     const timeTaken = startTime ? Math.floor((Date.now() - startTime) / 1000) : null;
-    
+
     const result = {
       userName,
       score,
@@ -37,6 +40,7 @@ const Results = ({ quiz, answers, userName, startTime }) => {
         correctAnswer: quiz.questions[index].correctAnswer,
         isCorrect: answer === quiz.questions[index].correctAnswer,
         options: quiz.questions[index].options,
+        activeOptions: quiz.questions[index].options.slice(0, quiz.questions[index].numberOfOptions || quiz.questions[index].options.length),
         explanation: quiz.questions[index].explanation
       }))
     };
@@ -46,6 +50,18 @@ const Results = ({ quiz, answers, userName, startTime }) => {
       setResultsLink(`${window.location.origin}/import-results#${encodedResults}`);
     }
   }, [quiz, answers, userName, startTime, score]);
+
+  const copyResultsLink = async () => {
+    if (!resultsLink) return;
+    try {
+      await navigator.clipboard.writeText(resultsLink);
+      setCopied(true);
+      toast.success('Results link copied to clipboard!');
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      toast.error('Could not copy results link.');
+    }
+  };
 
   const percentage = (score / quiz.questions.length) * 100;
   
@@ -108,22 +124,32 @@ const Results = ({ quiz, answers, userName, startTime }) => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 justify-center">
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button
             variant="primary"
-            onClick={() => window.location.reload()}
-            className="flex items-center justify-center gap-2 px-8 py-3"
+            onClick={onRetake || (() => window.location.reload())}
+            className="px-8 py-3"
           >
             <RotateCcw className="w-4 h-4" /> Retake Quiz
           </Button>
-          <a href="/" className="block">
+          {resultsLink && (
             <Button
-              variant="secondary"
-              className="w-full flex items-center justify-center gap-2 px-8 py-3"
+              variant="accent"
+              onClick={copyResultsLink}
+              className="px-6 py-3"
             >
-              <Home className="w-4 h-4" /> Back to Home
+              {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+              <span>{copied ? 'Copied Link!' : 'Copy Results Link'}</span>
             </Button>
-          </a>
+          )}
+          <Button
+            as={Link}
+            to="/"
+            variant="secondary"
+            className="px-8 py-3"
+          >
+            <Home className="w-4 h-4" /> Back to Home
+          </Button>
         </div>
       </div>
 
@@ -158,7 +184,7 @@ const Results = ({ quiz, answers, userName, startTime }) => {
                 </div>
 
                 <div className="ml-11 space-y-3">
-                  {question.options.map((option, optIndex) => {
+                  {question.options.slice(0, question.numberOfOptions || question.options.length).map((option, optIndex) => {
                     let optionClass = 'text-slate-body';
                     if (optIndex === question.correctAnswer) {
                       optionClass = 'text-green-700 font-medium bg-green-100/50 px-3 py-1.5 rounded-lg inline-block w-full';

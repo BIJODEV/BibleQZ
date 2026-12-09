@@ -4,8 +4,10 @@ import { bibleQuestions as generalEnglishQuestions } from '../../../data/games/B
 import { bibleQuestions as malayalamQuestions } from '../../../data/games/BibleQuizDataMalayalam';
 import { oldTestamentQuestions } from '../../../data/games/OldTestamentData';
 import { newTestamentData as newTestamentQuestions } from '../../../data/games/NewTestamentData';
+import { useToast } from '../../../contexts/ToastContext';
 
 const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
+  const { toast } = useToast();
   const [gamePhase, setGamePhase] = useState('language');
   const [language, setLanguage] = useState('english');
   const [questionCount, setQuestionCount] = useState(10);
@@ -89,13 +91,13 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
     const questions = getQuestionSet();
     
     if (questions.length === 0) {
-      alert('No questions available with current selection. Please adjust your filters.');
+      toast.warning('No questions available with the current selection. Please adjust your filters.');
       return;
     }
 
     const actualQuestionCount = Math.min(questionCount, questions.length);
     if (questions.length < questionCount) {
-      alert(`Only ${questions.length} questions available. Adjusting to ${actualQuestionCount} questions.`);
+      toast.info(`Only ${questions.length} questions available — adjusted to ${actualQuestionCount} questions.`);
       setQuestionCount(actualQuestionCount);
     }
 

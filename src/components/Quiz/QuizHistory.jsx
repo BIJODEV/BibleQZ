@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, X, BarChart3, BookOpen, Copy, Users, PlayCircle } from 'lucide-react';
 import { getUserQuizzesWithResults, getQuizResultsFromFirestore } from '../../utils/firebaseQuiz';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../UI/Button';
 
 const QuizHistory = ({ onSelectQuiz, onClose }) => {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [quizHistory, setQuizHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
@@ -90,8 +92,10 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
               Refresh
             </Button>
             <button
+              type="button"
               onClick={closeResults}
-              className="text-slate-body hover:text-ink p-1 transition-colors"
+              aria-label="Back to quiz history list"
+              className="text-slate-body hover:text-ink p-1.5 rounded-btn transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               <X className="w-5 h-5" />
             </button>
@@ -183,12 +187,16 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
     <div className="card bg-white border border-mist rounded-2xl p-6 shadow-sm">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-xl font-heading font-bold text-ink">Your Quiz History</h3>
-        <button
-          onClick={onClose}
-          className="text-slate-body hover:text-ink transition-colors p-1"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close quiz history"
+            className="text-slate-body hover:text-ink transition-colors p-1.5 rounded-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       {quizHistory.length === 0 ? (
@@ -256,10 +264,14 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
                 
                 <Button
                   variant="ghost"
-                  onClick={(e) => {
+                  onClick={async (e) => {
                     e.stopPropagation();
-                    navigator.clipboard.writeText(quiz.shareLink);
-                    alert('Quiz link copied to clipboard!');
+                    try {
+                      await navigator.clipboard.writeText(quiz.shareLink);
+                      toast.success('Quiz link copied to clipboard!');
+                    } catch (err) {
+                      toast.error('Could not copy link. Please copy it manually.');
+                    }
                   }}
                   className="text-xs px-3 py-1.5 h-auto flex-1 sm:flex-none justify-center text-slate-body hover:bg-sky-tint-1 hover:text-brand-blue border border-mist"
                 >

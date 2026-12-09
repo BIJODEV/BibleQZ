@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Hourglass, Languages, Trophy, PartyPopper } from 'lucide-react';
+import { Hourglass, Languages, Trophy, PartyPopper, ArrowUp, ArrowDown } from 'lucide-react';
 import { bibleTimelineEvents } from '../../../data/games/bibleTimelineData';
+import { useToast } from '../../../contexts/ToastContext';
 
 const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
+  const { toast } = useToast();
   const [gamePhase, setGamePhase] = useState('language');
   const [language, setLanguage] = useState('english');
   const [events, setEvents] = useState([]);
@@ -10,10 +12,11 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [round, setRound] = useState(1);
-  const [totalRounds, setTotalRounds] = useState(5);
+  const [totalRounds] = useState(5);
   const [timer, setTimer] = useState(90);
   const [showHint, setShowHint] = useState(false);
   const [showCorrect, setShowCorrect] = useState(false);
+  const [feedbackError, setFeedbackError] = useState('');
   const [pointsEarned, setPointsEarned] = useState(0);
   const [basePoints, setBasePoints] = useState(0);
   const [timeBonus, setTimeBonus] = useState(0);
@@ -33,7 +36,7 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
     const eventSet = lang === 'malayalam' ? bibleTimelineEvents.malayalam : bibleTimelineEvents.english;
     
     if (!eventSet || eventSet.length === 0) {
-      alert(`${lang === 'malayalam' ? 'Malayalam' : 'English'} events are not available yet. Using English instead.`);
+      toast.info(`${lang === 'malayalam' ? 'Malayalam' : 'English'} events are not available yet. Using English instead.`);
       setLanguage('english');
       startNewRound('english');
     } else {
@@ -43,19 +46,14 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
     setGamePhase('playing');
   };
 
-    const startNewRound = (lang = language) => {
-    // Use the provided language or current state language
+  const startNewRound = (lang = language) => {
     const currentLang = lang || language;
     const eventSet = currentLang === 'malayalam' && bibleTimelineEvents.malayalam && bibleTimelineEvents.malayalam.length > 0 
       ? bibleTimelineEvents.malayalam 
       : bibleTimelineEvents.english;
     
-    // Debug log to check what's being fetched
-    console.log('Fetching events for:', currentLang, 'Available events:', eventSet.length);
-    
     if (!eventSet || eventSet.length === 0) {
-      console.error('No events found for language:', currentLang);
-      alert('No events available. Please check your data file.');
+      toast.error('No timeline events available.');
       return;
     }
     const selectedEvents = [];
@@ -76,12 +74,14 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
     setTimer(90);
     setShowHint(false);
     setShowCorrect(false);
+    setFeedbackError('');
   };
 
   const checkOrder = () => {
     const isCorrect = shuffledEvents.every((event, index) => event.id === events[index].id);
     
     if (isCorrect) {
+      setFeedbackError('');
       const base = 30;
       const timeBonusValue = Math.max(0, timer * 1.5);
       const hintPenaltyValue = showHint ? 25 : 0;
@@ -112,15 +112,17 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
         }
       }, 3000);
     } else {
-      alert("The order isn't quite right! Check the dates and try again.");
+      setFeedbackError("The order isn't quite right yet! Use the arrows or drag events to reorder.");
     }
   };
 
   const moveEvent = (fromIndex, toIndex) => {
+    if (toIndex < 0 || toIndex >= shuffledEvents.length || fromIndex === toIndex) return;
     const newEvents = [...shuffledEvents];
     const [movedEvent] = newEvents.splice(fromIndex, 1);
     newEvents.splice(toIndex, 0, movedEvent);
     setShuffledEvents(newEvents);
+    setFeedbackError('');
   };
 
   const toggleHint = () => {
@@ -344,7 +346,13 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
             )}
           </div>
 
-          <div className="space-y-2 sm:space-y-3">
+          {feedbackError && !showCorrect && (
+            <div role="alert" className="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm font-medium">
+              {feedbackError}
+            </div>
+          )}
+
+          <div className="space-y-2.5 sm:space-y-3">
             {(showCorrect ? events : shuffledEvents).map((event, index) => (
               <div
                 key={event.id}
@@ -354,34 +362,54 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
                 onDrop={(e) => {
                   if (!showCorrect) {
                     e.preventDefault();
-                    const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
-                    moveEvent(fromIndex, index);
+                    const fromIndex = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                    if (!Number.isNaN(fromIndex)) {
+                      moveEvent(fromIndex, index);
+                    }
                   }
                 }}
-                className={`border-2 rounded-lg p-3 sm:p-4 transition-all ${
+                className={`border-2 rounded-xl p-3 sm:p-4 transition-all ${
                   showCorrect 
                     ? 'bg-green-100 border-green-400' 
-                    : 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 cursor-move hover:shadow-md'
+                    : 'bg-sky-tint-1/60 border-brand-blue/25 hover:border-brand-blue/50 hover:shadow-sm'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="text-left flex-1 mr-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div className={`rounded-full w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0 flex items-center justify-center font-bold text-xs sm:text-sm ${
+                    showCorrect ? 'bg-green-600 text-white' : 'bg-brand-blue text-white'
+                  }`}>
+                    {index + 1}
+                  </div>
+                  <div className="text-left flex-1">
                     <h4 className="font-heading font-bold text-ink text-sm sm:text-base">{event.event}</h4>
-                    {/* <p className="text-slate-body text-xs sm:text-sm">{event.reference}</p> */}
                     {(showHint || showCorrect) && (
-                      <p className="text-orange-600 font-semibold text-xs sm:text-sm mt-1">
+                      <p className="text-amber-700 font-semibold text-xs sm:text-sm mt-1">
                         Approx: {event.approximateDate}
                       </p>
                     )}
                   </div>
-                  <div className="text-right flex-shrink-0">
-                    <div className={`rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center font-bold text-xs sm:text-sm ${
-                      showCorrect ? 'bg-green-500 text-white' : 'bg-blue-500 text-white'
-                    }`}>
-                      {index + 1}
+                  {!showCorrect && (
+                    <div className="flex flex-col sm:flex-row gap-1 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => moveEvent(index, index - 1)}
+                        disabled={index === 0}
+                        aria-label={`Move ${event.event} up`}
+                        className="p-1.5 rounded-lg bg-white border border-mist text-brand-blue hover:bg-brand-blue/10 disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                      >
+                        <ArrowUp className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveEvent(index, index + 1)}
+                        disabled={index === shuffledEvents.length - 1}
+                        aria-label={`Move ${event.event} down`}
+                        className="p-1.5 rounded-lg bg-white border border-mist text-brand-blue hover:bg-brand-blue/10 disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                      >
+                        <ArrowDown className="w-4 h-4" />
+                      </button>
                     </div>
-                    <p className="text-xs text-gray-500 mt-1 hidden sm:block">Position</p>
-                  </div>
+                  )}
                 </div>
               </div>
             ))}

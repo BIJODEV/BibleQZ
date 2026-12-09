@@ -86,18 +86,24 @@ const Login = () => {
     }
   };
 
+  const switchTab = (tab) => {
+    setActiveTab(tab);
+    setError('');
+  };
+
   const resetPhoneAuth = () => {
     setOtpSent(false);
     setOtp('');
     setPhoneNumber('');
     setConfirmationResult(null);
+    setError('');
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-tint-1 to-sky-tint-2 flex items-center justify-center p-4">
+    <div className="py-12 md:py-16 px-4 flex items-center justify-center">
       <div className="max-w-md w-full">
         <div className="card text-center">
-          <div className="bg-brand-violet w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+          <div className="bg-brand-violet w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-brand">
             <Church className="w-9 h-9 text-white" />
           </div>
 
@@ -105,23 +111,29 @@ const Login = () => {
           <p className="text-slate-body mb-8">Sign in to create and manage your Bible quizzes</p>
 
           {/* Tab Navigation */}
-          <div className="flex border-b border-mist mb-6">
+          <div role="tablist" aria-label="Sign-in methods" className="flex border-b border-mist mb-6">
             <button
-              onClick={() => setActiveTab('google')}
-              className={`flex-1 py-3 font-medium ${
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'google'}
+              onClick={() => switchTab('google')}
+              className={`flex-1 py-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-t-btn ${
                 activeTab === 'google'
                   ? 'text-brand-blue border-b-2 border-brand-blue'
-                  : 'text-slate-body'
+                  : 'text-slate-body hover:text-ink'
               }`}
             >
               Google Sign-In
             </button>
             <button
-              onClick={() => setActiveTab('phone')}
-              className={`flex-1 py-3 font-medium ${
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'phone'}
+              onClick={() => switchTab('phone')}
+              className={`flex-1 py-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-t-btn ${
                 activeTab === 'phone'
                   ? 'text-brand-blue border-b-2 border-brand-blue'
-                  : 'text-slate-body'
+                  : 'text-slate-body hover:text-ink'
               }`}
             >
               Phone OTP
@@ -130,7 +142,7 @@ const Login = () => {
 
           {/* Error Message */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-left">
               <p className="text-red-700 text-sm">{error}</p>
             </div>
           )}
@@ -142,9 +154,9 @@ const Login = () => {
                 variant="secondary"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full p-4 disabled:opacity-50"
+                className="w-full p-4"
               >
-                <GoogleIcon />
+                <GoogleIcon aria-hidden="true" />
                 <span className="font-medium text-ink">
                   {loading ? 'Signing in...' : 'Continue with Google'}
                 </span>
@@ -160,32 +172,48 @@ const Login = () => {
           {activeTab === 'phone' && (
             <div className="space-y-4">
               {!otpSent ? (
-                <>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSendOTP();
+                  }}
+                  className="space-y-4"
+                >
                   <div className="text-left">
-                    <label className="block text-sm font-medium text-ink mb-2">
+                    <label htmlFor="login-phone-number" className="block text-sm font-medium text-ink mb-2">
                       Phone Number *
                     </label>
                     <Input
+                      id="login-phone-number"
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="Enter your phone number"
+                      required
                     />
                     <p className="text-xs text-slate-body mt-1">
-                      Include country code (e.g., +91 for India)
+                      Include country code (e.g., +1 or +91; defaults to +91 if omitted)
                     </p>
                   </div>
 
                   <Button
-                    onClick={handleSendOTP}
+                    type="submit"
                     disabled={loading}
-                    className="w-full py-3 disabled:opacity-50"
+                    className="w-full py-3"
                   >
                     {loading ? 'Sending OTP...' : 'Send OTP'}
                   </Button>
-                </>
+                </form>
               ) : (
-                <>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleVerifyOTP();
+                  }}
+                  className="space-y-4"
+                >
                   <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
                     <p className="text-green-700 text-sm">
                       OTP sent to {phoneNumber}
@@ -193,23 +221,27 @@ const Login = () => {
                   </div>
 
                   <div className="text-left">
-                    <label className="block text-sm font-medium text-ink mb-2">
+                    <label htmlFor="login-otp-code" className="block text-sm font-medium text-ink mb-2">
                       Enter OTP *
                     </label>
                     <Input
+                      id="login-otp-code"
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="Enter 6-digit OTP"
                       maxLength={6}
+                      required
                     />
                   </div>
 
                   <div className="flex space-x-2">
                     <Button
-                      onClick={handleVerifyOTP}
+                      type="submit"
                       disabled={loading}
-                      className="flex-1 py-3 disabled:opacity-50"
+                      className="flex-1 py-3"
                     >
                       {loading ? 'Verifying...' : 'Verify OTP'}
                     </Button>
@@ -221,16 +253,15 @@ const Login = () => {
                       Back
                     </Button>
                   </div>
-                </>
+                </form>
               )}
             </div>
           )}
 
           {/* Privacy Notice */}
-          <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 text-center">
-              By signing in, you agree to our Terms of Service and Privacy Policy.
-              Your data is secure and will only be used for quiz creation and management.
+          <div className="mt-8 p-4 bg-slate-50 border border-mist/60 rounded-lg">
+            <p className="text-xs text-slate-body text-center">
+              Your sign-in data is used solely for quiz creation and results management.
             </p>
           </div>
         </div>

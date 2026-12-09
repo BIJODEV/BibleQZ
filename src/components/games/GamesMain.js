@@ -15,7 +15,6 @@ import WhoAmIGame from './components/WhoAmIGame';
 import BibleBookOrder from './components/BibleBookOrder';
 import BibleTimeline from './components/BibleTimeline';
 import EmojiParables from './components/EmojiParables';
-import Footer from './components/Footer';
 import Button from '../UI/Button';
 
 function GamesMain(){
@@ -130,13 +129,22 @@ function GamesMain(){
                   </div>
                 </div>
               </div>
-              <Button
-                variant="secondary"
-                onClick={resetScores}
-                className="w-full text-xs sm:text-sm"
-              >
-                Reset Scores
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="secondary"
+                  onClick={resetScores}
+                  className="flex-1 py-2 text-xs sm:text-sm"
+                >
+                  Reset Scores
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={startIndividualGame}
+                  className="py-2 px-3 text-xs sm:text-sm"
+                >
+                  Exit Team Mode
+                </Button>
+              </div>
             </div>
           )}
         </header>
@@ -182,8 +190,6 @@ function GamesMain(){
                 );
               })}
             </div>
-            
-            <Footer />
           </div>
         )}
 

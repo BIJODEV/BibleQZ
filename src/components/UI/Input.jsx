@@ -1,9 +1,12 @@
 import React from 'react';
 
-const Input = ({ className = '', ...props }) => {
+const BASE_CLASSES =
+  'w-full rounded-btn border border-mist bg-white px-4 py-2.5 text-sm text-ink placeholder-slate-body transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue disabled:bg-gray-50 disabled:text-slate-body/60 disabled:cursor-not-allowed';
+
+const Input = ({ as: Component = 'input', className = '', ...props }) => {
   return (
-    <input
-      className={`w-full rounded-btn border border-mist px-4 py-2.5 text-sm text-ink placeholder-slate-body focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue ${className}`}
+    <Component
+      className={`${BASE_CLASSES} ${className}`}
       {...props}
     />
   );

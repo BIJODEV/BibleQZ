@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Library, BookOpen, Languages, Landmark, Church, Trophy, PartyPopper } from 'lucide-react';
+import { Library, BookOpen, Languages, Landmark, Church, Trophy, PartyPopper, ChevronLeft, ChevronRight } from 'lucide-react';
 import { bibleBooks, bibleBooksMalayalam } from '../../../data/games/bibleBooksData';
 
 const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
@@ -8,12 +8,14 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
   const [testament, setTestament] = useState('oldTestament');
   const [books, setBooks] = useState([]);
   const [shuffledBooks, setShuffledBooks] = useState([]);
+  const [selectedIndex, setSelectedIndex] = useState(null);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [round, setRound] = useState(1);
-  const [totalRounds, setTotalRounds] = useState(5);
+  const [totalRounds] = useState(5);
   const [timer, setTimer] = useState(60);
   const [showCorrect, setShowCorrect] = useState(false);
+  const [feedbackError, setFeedbackError] = useState('');
   const [pointsEarned, setPointsEarned] = useState(0);
 
   const getBookSet = (testamentType = testament) => {
@@ -39,18 +41,21 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
     
     setBooks(correctBooks);
     setShuffledBooks([...correctBooks].sort(() => Math.random() - 0.5));
+    setSelectedIndex(null);
+    setFeedbackError('');
     setTimer(60);
     setShowCorrect(false);
   };
 
   const checkOrder = () => {
     const isCorrect = shuffledBooks.every((book, index) => book === books[index]);
-    
+
     if (isCorrect) {
+      setFeedbackError('');
       const points = 20 + Math.max(0, timer * 1);
       setPointsEarned(points);
       setShowCorrect(true);
-      
+
       setTimeout(() => {
         if (teamMode) {
           setTeams(prev => ({
@@ -70,15 +75,31 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
         }
       }, 2000);
     } else {
-      alert("Not quite right! Try again.");
+      setFeedbackError("Not quite right! Swap or reorder the books and try again.");
     }
   };
 
   const moveBook = (fromIndex, toIndex) => {
+    if (toIndex < 0 || toIndex >= shuffledBooks.length || fromIndex === toIndex) return;
     const newBooks = [...shuffledBooks];
     const [movedBook] = newBooks.splice(fromIndex, 1);
     newBooks.splice(toIndex, 0, movedBook);
     setShuffledBooks(newBooks);
+    setFeedbackError('');
+  };
+
+  const handleCardTap = (index) => {
+    if (selectedIndex === null) {
+      setSelectedIndex(index);
+    } else if (selectedIndex === index) {
+      setSelectedIndex(null);
+    } else {
+      const newBooks = [...shuffledBooks];
+      [newBooks[selectedIndex], newBooks[index]] = [newBooks[index], newBooks[selectedIndex]];
+      setShuffledBooks(newBooks);
+      setSelectedIndex(null);
+      setFeedbackError('');
+    }
   };
 
   useEffect(() => {
@@ -233,41 +254,91 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 md:gap-4 mb-6 sm:mb-8">
-            {shuffledBooks.map((book, index) => (
-              <div
-                key={index}
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData('text/plain', index)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
-                  moveBook(fromIndex, index);
-                }}
-                className="bg-blue-100 border-2 border-blue-300 rounded-lg p-3 sm:p-4 text-center cursor-move hover:bg-blue-200 transition-colors min-h-16 flex items-center justify-center"
-              >
-                <div>
-                  <span className="font-semibold text-blue-800 text-sm sm:text-base">{book}</span>
-                  <div className="text-xs text-blue-600 mt-1">Position {index + 1}</div>
-                </div>
+          <>
+            {feedbackError && (
+              <div role="alert" className="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm font-medium">
+                {feedbackError}
               </div>
-            ))}
-          </div>
+            )}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
+              {shuffledBooks.map((book, index) => {
+                const isSelected = selectedIndex === index;
+                return (
+                  <div
+                    key={book}
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData('text/plain', index)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const fromIndex = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                      if (!Number.isNaN(fromIndex)) {
+                        moveBook(fromIndex, index);
+                      }
+                    }}
+                    className={`border-2 rounded-xl p-3 text-center transition-all flex flex-col justify-between gap-2 ${
+                      isSelected
+                        ? 'bg-brand-blue text-white border-brand-blue shadow-brand'
+                        : 'bg-sky-tint-1/70 border-brand-blue/30 text-ink hover:bg-sky-tint-1'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleCardTap(index)}
+                      className="w-full text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-lg py-1"
+                    >
+                      <span className={`font-heading font-semibold text-sm sm:text-base block ${isSelected ? 'text-white' : 'text-ink'}`}>
+                        {book}
+                      </span>
+                      <div className={`text-xs mt-0.5 ${isSelected ? 'text-blue-100' : 'text-slate-body'}`}>
+                        Position {index + 1}
+                      </div>
+                    </button>
+
+                    <div className="flex justify-center gap-1.5 pt-1 border-t border-black/5">
+                      <button
+                        type="button"
+                        onClick={() => moveBook(index, index - 1)}
+                        disabled={index === 0}
+                        aria-label={`Move ${book} earlier`}
+                        className={`p-1.5 rounded-lg transition-colors disabled:opacity-30 ${
+                          isSelected ? 'bg-white/20 hover:bg-white/30 text-white' : 'bg-white hover:bg-brand-blue/10 text-brand-blue border border-mist'
+                        }`}
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveBook(index, index + 1)}
+                        disabled={index === shuffledBooks.length - 1}
+                        aria-label={`Move ${book} later`}
+                        className={`p-1.5 rounded-lg transition-colors disabled:opacity-30 ${
+                          isSelected ? 'bg-white/20 hover:bg-white/30 text-white' : 'bg-white hover:bg-brand-blue/10 text-brand-blue border border-mist'
+                        }`}
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
 
         {!showCorrect && (
           <button
+            type="button"
             onClick={checkOrder}
-            className="bg-green-500 hover:bg-green-600 text-white py-2.5 sm:py-3 px-4 sm:px-8 rounded-lg font-semibold text-sm sm:text-base transition-colors"
+            className="bg-green-600 hover:bg-green-700 text-white py-3 px-8 rounded-btn font-semibold text-sm sm:text-base transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
           >
             Check Order
           </button>
         )}
 
         {!showCorrect && (
-          <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4">
-            Drag and drop to rearrange the books
+          <p className="text-xs sm:text-sm text-slate-body mt-3 sm:mt-4">
+            Tap two books to swap, use the arrows, or drag and drop to arrange in order
           </p>
         )}
       </div>

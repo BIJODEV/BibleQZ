@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 
 const FEATURES = [
-  { icon: FileText, title: 'Create Quizzes', shortDesc: 'Multiple question types', desc: 'Create customized Bible quizzes with multiple question types.' },
+  { icon: FileText, title: 'Create Quizzes', shortDesc: 'Custom MCQs', desc: 'Create customized multiple-choice Bible quizzes with explanations.' },
   { icon: Share2, title: 'Easy Sharing', shortDesc: 'No accounts needed', desc: 'Share instantly. No accounts needed for participants.' },
   { icon: BarChart3, title: 'Live Results', shortDesc: 'Real-time tracking', desc: 'Track responses and scores in real-time.' },
   { icon: History, title: 'Results History', shortDesc: 'Track progress', desc: 'Access all quiz results anytime.' },
@@ -81,7 +81,7 @@ const Home = () => {
               {user ? 'Create Quiz' : 'Get Started Free'}
             </Button>
             {user && (
-              <Button as={Link} to="/create" variant="secondary" className="text-base md:text-lg px-6 md:px-8 py-3 md:py-4">
+              <Button as={Link} to="/create?tab=history" variant="secondary" className="text-base md:text-lg px-6 md:px-8 py-3 md:py-4">
                 Quiz History
               </Button>
             )}
@@ -254,9 +254,15 @@ const Home = () => {
               <p className="text-slate-body text-xs md:text-sm text-center mb-3">
                 Feedback • Tracking • Levels
               </p>
-              <div className="flex justify-center space-x-3">
+              <div className="flex flex-wrap justify-center gap-2">
                 {GAME_STATS.map((stat, index) => (
-                  <stat.icon key={index} className="w-5 h-5 text-brand-blue" aria-label={stat.label} />
+                  <span
+                    key={index}
+                    className="inline-flex items-center gap-1.5 bg-sky-tint-1 text-brand-blue text-xs font-medium px-2.5 py-1 rounded-full"
+                  >
+                    <stat.icon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{stat.label}</span>
+                  </span>
                 ))}
               </div>
             </div>

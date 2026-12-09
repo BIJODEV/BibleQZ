@@ -43,6 +43,13 @@ test('applies outline-inverse variant classes for use on colored backgrounds', (
   expect(button.className).not.toContain('bg-brand-blue');
 });
 
+test('applies danger variant classes when variant="danger"', () => {
+  render(<Button variant="danger">Clear</Button>);
+  const button = screen.getByRole('button', { name: 'Clear' });
+
+  expect(button.className).toContain('bg-red-600');
+});
+
 test('renders as a different element when the "as" prop is provided', () => {
   render(<Button as="a" href="/create">Create Quiz</Button>);
   const link = screen.getByRole('link', { name: 'Create Quiz' });

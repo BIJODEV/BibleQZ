@@ -17,6 +17,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
   const [timer, setTimer] = useState(20);
   const [charactersPlayed, setCharactersPlayed] = useState(0);
   const [totalCharacters, setTotalCharacters] = useState(4);
+  const [feedbackError, setFeedbackError] = useState('');
 
   const characterOptions = [4, 8, 12];
 
@@ -72,6 +73,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
     setCurrentCharacter(newCharacter);
     setCurrentClueIndex(0);
     setGuess('');
+    setFeedbackError('');
     setShowAnswer(false);
     setTimer(20);
     setUsedCharacters(prev => [...prev, newCharacter.name]);
@@ -82,12 +84,21 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
       setCurrentClueIndex(currentClueIndex + 1);
       setTimer(20);
       setGuess('');
+      setFeedbackError('');
     }
   };
 
   const handleGuess = (e) => {
     e.preventDefault();
-    if (guess.trim().toUpperCase() === currentCharacter.name) {
+    const normalizedGuess = guess.trim().replace(/\s+/g, ' ').toUpperCase();
+    const normalizedAnswer = currentCharacter.name.trim().replace(/\s+/g, ' ').toUpperCase();
+    if (!normalizedGuess) {
+      setFeedbackError('Type a character name before submitting.');
+      return;
+    }
+
+    if (normalizedGuess === normalizedAnswer) {
+      setFeedbackError('');
       // Fewer clues used = more points (50, 40, 30, 20, 10)
       const points = (currentCharacter.clues.length - currentClueIndex) * 10;
       
@@ -114,7 +125,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
         pickNewCharacter();
       }
     } else {
-      alert("Not quite! Try again or wait for the next clue.");
+      setFeedbackError('Not quite! Try again or request the next clue.');
       setGuess('');
     }
   };
@@ -465,12 +476,21 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
         )}
 
         <form onSubmit={handleGuess} className="max-w-md mx-auto">
+          {feedbackError && (
+            <p role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-sm font-medium">
+              {feedbackError}
+            </p>
+          )}
           <input
             type="text"
+            aria-label="Guess the Bible character"
             value={guess}
-            onChange={(e) => setGuess(e.target.value)}
+            onChange={(e) => {
+              setFeedbackError('');
+              setGuess(e.target.value);
+            }}
             placeholder="Type your guess here..."
-            className="w-full p-4 border-2 border-gray-200 rounded-lg text-center text-xl font-semibold focus:border-blue-500 focus:outline-none mb-4"
+            className="w-full p-4 border-2 border-mist rounded-btn text-center text-xl font-semibold text-ink focus:border-brand-blue focus:outline-none mb-4"
             autoFocus
           />
           <div className="space-y-2">
@@ -492,7 +512,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
       </div>
 
       {showAnswer && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-8 max-w-md text-center">
             <Target className="w-14 h-14 mb-4 mx-auto text-brand-blue" />
             <h3 className="text-2xl font-heading font-bold text-ink mb-2">It was...</h3>

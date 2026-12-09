@@ -15,6 +15,7 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
   const [totalRounds, setTotalRounds] = useState(8);
   const [timer, setTimer] = useState(45);
   const [showCorrect, setShowCorrect] = useState(false);
+  const [feedbackError, setFeedbackError] = useState('');
   const [pointsEarned, setPointsEarned] = useState(0);
   const [currentClueIndex, setCurrentClueIndex] = useState(0);
 
@@ -42,6 +43,7 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
     
     setCurrentParable(newParable);
     setGuess('');
+    setFeedbackError('');
     setShowAnswer(false);
     setShowCorrect(false);
     setTimer(45);
@@ -82,6 +84,7 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
         matchRatio >= 0.4;
 
     if (isCorrect) {
+        setFeedbackError('');
         const basePoints = 50;
         const timeBonus = Math.max(0, timer * 1.5);
         const cluePenalty = currentClueIndex * 10;
@@ -109,7 +112,7 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
         }
         }, 2500);
     } else {
-        alert('Not quite! Try again or ask for a clue.');
+        setFeedbackError('Not quite! Try again or ask for a clue.');
         setGuess('');
     }
     };
@@ -368,12 +371,21 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
           </div>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); checkAnswer(); }} className="max-w-md mx-auto">
+            {feedbackError && (
+              <p role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-sm font-medium">
+                {feedbackError}
+              </p>
+            )}
             <input
               type="text"
+              aria-label="Guess the Bible parable or story"
               value={guess}
-              onChange={(e) => setGuess(e.target.value)}
+              onChange={(e) => {
+                setFeedbackError('');
+                setGuess(e.target.value);
+              }}
               placeholder="Type the Bible story name..."
-              className="w-full p-4 border-2 border-gray-200 rounded-lg text-center text-xl font-semibold focus:border-blue-500 focus:outline-none mb-4"
+              className="w-full p-4 border-2 border-mist rounded-btn text-center text-xl font-semibold text-ink focus:border-brand-blue focus:outline-none mb-4"
               autoFocus
             />
             <div className="space-y-2">

@@ -1,70 +1,66 @@
-# Getting Started with Create React App
+# BibleQz
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+BibleQz is a Bible quiz web app where users can create custom quizzes, share them, and take quizzes created by others. It also includes a set of standalone Bible-themed games (Old/New Testament, Who Am I, scrambled words, timeline, emoji parables, in English and Malayalam).
+
+Built as a single-page React app and deployed on Firebase Hosting.
+
+## Stack
+- **Frontend:** React 19, React Router 7, Tailwind CSS
+- **Backend/Data:** Firebase (Firestore + Auth, Google sign-in)
+- **Icons:** lucide-react
+- **SEO:** react-helmet, custom prerendering (`scripts/prerender.js`) for static meta tags on build
+- **Testing:** React Testing Library / Jest (via react-scripts)
 
 ## Available Scripts
 
 In the project directory, you can run:
 
+### `npm install`
+Installs dependencies.
+
 ### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Runs the app in development mode at [http://localhost:3000](http://localhost:3000).
 
 ### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Launches the test runner in interactive watch mode.
 
 ### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Builds the app for production to the `build` folder, then runs `scripts/prerender.js` to generate prerendered HTML for SEO.
 
 ### `npm run eject`
+Ejects the Create React App configuration. One-way operation — avoid unless necessary.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Deployment
+Deployed via `firebase deploy` to Firebase Hosting. There is no staging environment — the `main` branch is production, so all changes should be treated as live.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project Structure
+```
+src/
+  components/
+    Auth/         Login, ProtectedRoute
+    Layout/       Header, Footer, Contact
+    Quiz/         Quiz creation, taking, results, history
+    UI/            Shared primitives (Button, Input) — reference for styling new components
+    SEO/           MetaTags
+    games/         Standalone Bible games app
+    promotions/    Cross-promotion banners (e.g. KnowMyChurchPromo)
+  pages/           Route-level views (Home, CreateQuiz, TakeQuiz, Results, ImportResults)
+  contexts/        AuthContext (Firebase Auth state)
+  firebase/        Firebase config/init
+  data/games/      Static game datasets (English & Malayalam)
+  utils/           Firestore quiz helpers, quiz link encoding/decoding
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Recent Updates
+- Restyled the app with a "Modern Sky" design system: new Tailwind tokens, Poppins/Inter fonts, and lucide-react icons across Header, Footer, Home, and Login/Auth screens.
+- Added shared `Button` and `Input` UI primitives under `src/components/UI` as the reference styling for new components.
+- Reworked quiz creation/taking UI and fixed regressions in quiz logic and `Button`/`Input` imports.
+- Rebuilt the Games section (`src/components/games`) with updated UI and additional datasets (timeline, emoji parables, scrambled words).
+- Added a cross-promotion section and header link for [knowurchurch.com](https://knowurchurch.com).
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Known Fragile Areas
+- Quiz scoring/results logic is tightly coupled to the Firestore schema — verify data shape carefully when editing `utils/firebaseQuiz.js` or the Quiz results components.
+- The prerender step (`scripts/prerender.js`) runs as part of `npm run build`; changes to routes or SEO meta tags should be verified against it.
 
 ## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app). See the [CRA documentation](https://facebook.github.io/create-react-app/docs/getting-started) for details on the underlying build tooling.
