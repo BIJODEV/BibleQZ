@@ -12,43 +12,55 @@ const GAMES = [
   {
     id: 'quiz',
     name: 'Bible Quiz',
+    short: 'Four options, whole Bible or one book.',
     icon: HelpCircle,
     color: 'bg-brand-blue',
+    card: 'sm:bg-brand-blue',
     how: 'Four options per question, from the whole Bible or one book. English or Malayalam.',
   },
   {
     id: 'scrambled',
     name: 'Scrambled',
+    short: 'Unjumble books and names in 75 seconds.',
     icon: Shuffle,
     color: 'bg-emerald-600',
+    card: 'sm:bg-emerald-600',
     how: 'The letters of a Bible book or name are jumbled. Solve as many as you can in 75 seconds.',
   },
   {
     id: 'whoami',
     name: 'Who Am I?',
+    short: 'Name the character from the clues.',
     icon: UserSquare2,
     color: 'bg-amber-500',
+    card: 'sm:bg-amber-500',
     how: 'A new clue every 20 seconds. Name the Bible character in as few clues as you can.',
   },
   {
     id: 'bookorder',
     name: 'Book Order',
+    short: 'Put the books in Bible order.',
     icon: ListOrdered,
     color: 'bg-purple-600',
+    card: 'sm:bg-purple-600',
     how: 'Drag, swap or nudge a handful of books into the order they appear in the Bible.',
   },
   {
     id: 'timeline',
     name: 'Timeline',
+    short: 'Put events in the order they happened.',
     icon: Hourglass,
     color: 'bg-indigo-600',
+    card: 'sm:bg-indigo-600',
     how: 'Arrange events from Creation onwards into the order they happened.',
   },
   {
     id: 'emojis',
     name: 'Emoji Parables',
+    short: 'Guess the parable from its emojis.',
     icon: SmilePlus,
     color: 'bg-rose-600',
+    card: 'sm:bg-rose-600',
     how: 'A parable told only in emojis. Guess which one it is.',
   },
 ];
@@ -159,26 +171,35 @@ function GamesMain() {
         </section>
 
         {/* The six games */}
-        <section className="bg-paper-tone py-12 md:py-16">
+        <section className="bg-paper-tone py-6 sm:py-12 md:py-16">
           <div className="container mx-auto px-4">
             <h2 className="sr-only">Choose a game</h2>
-            <ul className="grid gap-3 md:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-2.5 sm:gap-3 md:gap-4 sm:grid-cols-2 lg:grid-cols-3 stagger-in">
               {GAMES.map((g) => (
                 <li key={g.id}>
+                  {/* Phones: a compact row (colour tile, name, one line, arrow), so all six fit in about a screen.
+                      From sm up: the big coloured card. */}
                   <button
                     type="button"
                     onClick={() => setCurrentGame(g.id)}
-                    className={`${g.color} group w-full h-full sm:min-h-[13rem] md:min-h-[15rem] flex flex-col justify-between rounded-2xl p-6 md:p-7 text-left text-white transition-transform duration-300 hover:-translate-y-1 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper-tone`}
+                    className={`group w-full h-full flex items-center gap-4 rounded-2xl bg-white p-3 pr-4 text-left text-ink transition-[transform,box-shadow] duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper-tone ${g.card} sm:text-white sm:flex-col sm:items-stretch sm:justify-between sm:gap-0 sm:p-6 md:p-7 sm:min-h-[13rem] md:min-h-[15rem] sm:hover:-translate-y-1 sm:active:translate-y-0 sm:active:scale-100`}
                   >
-                    <g.icon className="w-9 h-9 md:w-10 md:h-10" aria-hidden="true" />
-                    <span className="mt-5 sm:mt-8 block">
-                      <span className="block text-2xl md:text-3xl font-bold tracking-[-0.01em]">{g.name}</span>
-                      <span className="mt-2 block text-base leading-snug text-white/90">{g.how}</span>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-base font-semibold">
+                    <span
+                      className={`${g.color} sm:bg-transparent flex-shrink-0 w-14 h-14 sm:w-auto sm:h-auto rounded-xl flex items-center justify-center sm:justify-start text-white`}
+                      aria-hidden="true"
+                    >
+                      <g.icon className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10" />
+                    </span>
+                    <span className="flex-1 min-w-0 sm:flex-none sm:mt-8 block">
+                      <span className="block text-lg sm:text-2xl md:text-3xl font-bold tracking-[-0.01em]">{g.name}</span>
+                      <span className="sm:hidden mt-0.5 block text-[15px] leading-snug text-ink/75">{g.short}</span>
+                      <span className="hidden sm:block mt-2 text-base leading-snug text-white/90">{g.how}</span>
+                      <span className="hidden sm:inline-flex mt-4 items-center gap-1.5 text-base font-semibold">
                         Play
                         <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                       </span>
                     </span>
+                    <ArrowRight className="sm:hidden w-5 h-5 flex-shrink-0 text-ink/50" aria-hidden="true" />
                   </button>
                 </li>
               ))}
