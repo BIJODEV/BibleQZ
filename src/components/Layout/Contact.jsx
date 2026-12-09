@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, ArrowUpRight } from 'lucide-react';
 import MetaTags from '../SEO/MetaTags';
+import { useSlidingIndicator } from '../UI/motion';
 
 const EMAIL = 'bijodev1@gmail.com';
 const PHOTO = (w) => `${process.env.PUBLIC_URL}/verses/matthew-4-${w}.webp`;
@@ -41,6 +42,7 @@ const mailto = (topic) => {
 
 const Contact = () => {
   const [topicId, setTopicId] = useState('idea');
+  const picker = useSlidingIndicator(topicId);
   const topic = TOPICS.find((t) => t.id === topicId);
 
   return (
@@ -59,7 +61,8 @@ const Contact = () => {
 
           <fieldset className="mt-10">
             <legend className="text-lg font-semibold">What’s it about?</legend>
-            <div className="mt-4 grid sm:grid-cols-2 gap-2.5 max-w-xl">
+            <div ref={picker.containerRef} className="relative isolate mt-4 grid sm:grid-cols-2 gap-2.5 max-w-xl">
+              <span aria-hidden="true" className="z-[1] rounded-2xl bg-brand-blue" style={picker.indicatorStyle} />
               {TOPICS.map((t) => {
                 const on = t.id === topicId;
                 return (
@@ -67,12 +70,19 @@ const Contact = () => {
                     key={t.id}
                     type="button"
                     aria-pressed={on}
+                    data-seg={t.id}
                     onClick={() => setTopicId(t.id)}
-                    className={`min-h-[56px] rounded-2xl px-5 py-3 text-left text-base font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
-                      on ? 'bg-brand-blue text-white' : 'bg-paper-tone text-ink hover:bg-sky-tint-1'
+                    className={`group relative min-h-[56px] rounded-2xl px-5 py-3 text-left text-base font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
+                      on ? 'text-white' : 'text-ink'
                     }`}
                   >
-                    {t.label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-0 rounded-2xl transition-colors duration-200 ${
+                        on && !picker.ready ? 'bg-brand-blue' : 'bg-paper-tone group-hover:bg-sky-tint-1'
+                      }`}
+                    />
+                    <span className="relative z-[2]">{t.label}</span>
                   </button>
                 );
               })}

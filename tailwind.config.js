@@ -30,6 +30,37 @@ module.exports = {
       boxShadow: {
         'brand': '0 6px 16px -6px rgba(46,111,219,0.4)',
       },
+      /* Motion: one set of curves and moves for the whole site (see src/components/UI/motion.js).
+         Entrances 200–250ms, exits 150ms, popovers start at 0.95, never from 0; no bounce on everyday UI. */
+      transitionTimingFunction: {
+        'out': 'cubic-bezier(0.25, 1, 0.5, 1)',
+        'in': 'cubic-bezier(0.5, 0, 0.75, 0)',
+        'in-out': 'cubic-bezier(0.65, 0, 0.35, 1)',
+      },
+      keyframes: {
+        'pop-in': {
+          from: { opacity: '0', transform: 'translateY(6px) scale(0.95)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'drop-in': {
+          from: { opacity: '0', transform: 'translateY(-6px) scale(0.95)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'shrink-out': {
+          from: { opacity: '1', transform: 'none' },
+          to: { opacity: '0', transform: 'scale(0.95)' },
+        },
+        'rise-in': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+      },
+      animation: {
+        'pop-in': 'pop-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both',
+        'drop-in': 'drop-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both',
+        'shrink-out': 'shrink-out 150ms cubic-bezier(0.5, 0, 0.75, 0) both',
+        'rise-in': 'rise-in 250ms cubic-bezier(0.25, 1, 0.5, 1) both',
+      },
     },
   },
   plugins: [],

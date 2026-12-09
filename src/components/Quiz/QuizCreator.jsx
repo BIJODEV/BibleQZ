@@ -8,6 +8,7 @@ import Input from '../UI/Input';
 import QuestionCard from './QuestionCard';
 import QuizResultsDashboard from './QuizResultsDashboard';
 import QuizHistory from './QuizHistory';
+import { useSlidingIndicator } from '../UI/motion';
 
 // Question limits
 const MAX_QUESTIONS = 35;
@@ -56,6 +57,7 @@ const QuizCreator = () => {
     initialTab === 'history' || initialTab === 'results' ? initialTab : 'create'
   );
   const [creatingQuiz, setCreatingQuiz] = useState(false);
+  const tabs = useSlidingIndicator(activeTab);
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
@@ -247,7 +249,13 @@ const QuizCreator = () => {
           <p className="mt-4 text-lg md:text-xl leading-relaxed text-white/90 max-w-[52ch]">
             Write the questions, share one link with your group, and watch the answers arrive.
           </p>
-          <div role="tablist" aria-label="Quiz creator workspace" className="mt-10 flex gap-1 overflow-x-auto">
+          <div
+            ref={tabs.containerRef}
+            role="tablist"
+            aria-label="Quiz creator workspace"
+            className="relative isolate mt-10 flex gap-1 overflow-x-auto"
+          >
+            <span aria-hidden="true" className="rounded-t-2xl bg-paper-tone" style={tabs.indicatorStyle} />
             {TABS.map((t) => {
               const on = activeTab === t.id;
               return (
@@ -256,9 +264,10 @@ const QuizCreator = () => {
                   type="button"
                   role="tab"
                   aria-selected={on}
+                  data-seg={t.id}
                   onClick={() => switchTab(t.id)}
-                  className={`min-h-[52px] whitespace-nowrap rounded-t-2xl px-5 md:px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue ${
-                    on ? 'bg-paper-tone text-ink' : 'text-white/80 hover:text-white hover:bg-white/10'
+                  className={`relative z-[1] min-h-[52px] whitespace-nowrap rounded-t-2xl px-5 md:px-6 text-base font-semibold transition-[color,background-color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue ${
+                    on ? `text-ink ${tabs.ready ? '' : 'bg-paper-tone'}` : 'text-white/80 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {t.label}

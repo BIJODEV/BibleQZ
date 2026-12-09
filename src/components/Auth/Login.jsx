@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import Input from '../UI/Input';
 import QuizScreenFragment from '../Home/QuizScreenFragment';
+import { useSlidingIndicator } from '../UI/motion';
 
 const GoogleIcon = (props) => (
   <svg viewBox="0 0 48 48" width="20" height="20" {...props}>
@@ -26,6 +27,7 @@ const quietButton =
 const Login = () => {
   const [activeTab, setActiveTab] = useState('google'); // 'google' or 'phone'
   const [phoneNumber, setPhoneNumber] = useState('');
+  const tabs = useSlidingIndicator(activeTab);
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [confirmationResult, setConfirmationResult] = useState(null);
@@ -117,8 +119,8 @@ const Login = () => {
   };
 
   const tabClass = (tab) =>
-    `flex-1 min-h-[48px] rounded-xl px-4 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
-      activeTab === tab ? 'bg-white text-ink' : 'text-ink/70 hover:text-ink'
+    `relative z-[1] flex-1 min-h-[48px] rounded-xl px-4 text-base font-semibold transition-[color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+      activeTab === tab ? `text-ink ${tabs.ready ? '' : 'bg-white'}` : 'text-ink/70 hover:text-ink'
     }`;
 
   return (
@@ -143,11 +145,18 @@ const Login = () => {
           <h2 className="text-3xl font-semibold tracking-[-0.01em] text-ink">Sign in to start</h2>
           <p className="mt-2 text-base text-ink/80">Free. Your quizzes and their results stay in your account.</p>
 
-          <div role="tablist" aria-label="Sign-in methods" className="mt-8 flex gap-1 rounded-2xl bg-ink/[0.06] p-1">
+          <div
+            ref={tabs.containerRef}
+            role="tablist"
+            aria-label="Sign-in methods"
+            className="relative isolate mt-8 flex gap-1 rounded-2xl bg-ink/[0.06] p-1"
+          >
+            <span aria-hidden="true" className="rounded-xl bg-white" style={tabs.indicatorStyle} />
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'google'}
+              data-seg="google"
               onClick={() => switchTab('google')}
               className={tabClass('google')}
             >
@@ -157,6 +166,7 @@ const Login = () => {
               type="button"
               role="tab"
               aria-selected={activeTab === 'phone'}
+              data-seg="phone"
               onClick={() => switchTab('phone')}
               className={tabClass('phone')}
             >

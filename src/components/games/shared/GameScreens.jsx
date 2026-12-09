@@ -1,30 +1,49 @@
-import React from 'react';
+import React, { createContext, useContext } from 'react';
+import { useSlidingIndicator } from '../../UI/motion';
 import GameShell, { TEAM_STYLES } from './GameShell';
 
 const PHOTO = (id, w) => `${process.env.PUBLIC_URL}/verses/${id}-${w}.webp`;
 
-/* A row of mutually exclusive choices, used for every setup option. */
-export const ChoiceGroup = ({ label, children, hint }) => (
-  <fieldset className="mt-10">
-    <legend className="text-lg font-semibold text-ink">{label}</legend>
-    {hint && <p className="mt-1 text-base text-ink/75">{hint}</p>}
-    <div className="mt-4 flex flex-wrap gap-2.5">{children}</div>
-  </fieldset>
-);
+/* A row of mutually exclusive choices, used for every setup option.
+   One highlight slides to the chosen option (see useSlidingIndicator). */
+const ChoiceContext = createContext({ ready: false });
 
-export const Choice = ({ selected, onClick, children, wide, lang }) => (
-  <button
-    type="button"
-    aria-pressed={selected}
-    onClick={onClick}
-    lang={lang}
-    className={`min-h-[48px] rounded-2xl px-5 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
-      wide ? 'flex-1 min-w-[12rem]' : ''
-    } ${selected ? 'bg-brand-blue text-white' : 'bg-white text-ink hover:bg-sky-tint-1'}`}
-  >
-    {children}
-  </button>
-);
+export const ChoiceGroup = ({ label, children, hint }) => {
+  const slider = useSlidingIndicator();
+  return (
+    <fieldset className="mt-10">
+      <legend className="text-lg font-semibold text-ink">{label}</legend>
+      {hint && <p className="mt-1 text-base text-ink/75">{hint}</p>}
+      <div ref={slider.containerRef} className="relative isolate mt-4 flex flex-wrap gap-2.5">
+        <span aria-hidden="true" className="z-[1] rounded-2xl bg-brand-blue" style={slider.indicatorStyle} />
+        <ChoiceContext.Provider value={{ ready: slider.ready }}>{children}</ChoiceContext.Provider>
+      </div>
+    </fieldset>
+  );
+};
+
+export const Choice = ({ selected, onClick, children, wide, lang }) => {
+  const { ready } = useContext(ChoiceContext);
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      lang={lang}
+      className={`group relative min-h-[48px] rounded-2xl px-5 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
+        wide ? 'flex-1 min-w-[12rem]' : ''
+      } ${selected ? 'text-white' : 'text-ink'}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 rounded-2xl transition-colors duration-200 ${
+          selected && !ready ? 'bg-brand-blue' : 'bg-white group-hover:bg-sky-tint-1'
+        }`}
+      />
+      <span className="relative z-[2] block">{children}</span>
+    </button>
+  );
+};
 
 /* English / Malayalam, the same control in every game that has both. */
 export const LanguageChoice = ({ language, onChange, counts }) => (

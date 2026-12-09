@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { EXIT_MS, prefersReducedMotion } from '../components/UI/motion';
 
 const ToastContext = createContext({
   toast: {
@@ -39,12 +40,22 @@ export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
   const timersRef = useRef({});
 
+  // Plays the short exit, then removes the toast.
   const dismiss = useCallback((id) => {
     if (timersRef.current[id]) {
       clearTimeout(timersRef.current[id]);
       delete timersRef.current[id];
     }
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    const remove = () => setToasts((prev) => prev.filter((t) => t.id !== id));
+    if (prefersReducedMotion()) {
+      remove();
+      return;
+    }
+    setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+    timersRef.current[id] = setTimeout(() => {
+      delete timersRef.current[id];
+      remove();
+    }, EXIT_MS);
   }, []);
 
   const show = useCallback((variant, message, duration = 4000) => {
@@ -76,7 +87,9 @@ export const ToastProvider = ({ children }) => {
             <div
               key={item.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg transition-all ${style.container}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg origin-bottom-right motion-reduce:animate-none ${
+                item.leaving ? 'animate-shrink-out' : 'animate-pop-in'
+              } ${style.container}`}
             >
               <Icon className={`w-5 h-5 flex-shrink-0 mt-0.5 ${style.iconColor}`} />
               <p className="text-sm font-medium flex-1 leading-snug">{item.message}</p>
