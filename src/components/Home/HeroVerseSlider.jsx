@@ -178,7 +178,7 @@ const HeroVerseSlider = ({ user }) => {
     <section
       aria-roledescription="carousel"
       aria-label="Bible verses, each shown in the place it was spoken"
-      className="relative isolate overflow-hidden bg-night text-white"
+      className="relative isolate -mt-[4.5rem] overflow-hidden bg-night text-white"
       onFocus={onFocus}
       onBlur={onBlur}
       onKeyDown={onKeyDown}
@@ -212,9 +212,11 @@ const HeroVerseSlider = ({ user }) => {
         {/* Neutral scrims so white type reads on any photograph */}
         <div className="absolute inset-0 bg-gradient-to-t from-night/95 via-night/45 to-night/5" />
         <div className="absolute inset-0 bg-gradient-to-r from-night/65 via-night/15 to-transparent" />
+        {/* Darkens the top edge so the header's white links read over a bright sky */}
+        <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-night/75 to-transparent" />
       </div>
 
-      <div className="container mx-auto px-4 flex flex-col justify-end min-h-[calc(100svh-4.5rem)] pt-20 pb-8 md:pb-10">
+      <div className="container mx-auto px-4 flex flex-col justify-end min-h-[100svh] pt-[calc(4.5rem+5rem)] pb-8 md:pb-10">
         {/* Slides: stacked in one grid cell so the block keeps the tallest verse's height */}
         {/* Hovering the verse itself (not the whole wallpaper) pauses the timer while someone reads or answers */}
         <div className="grid max-w-3xl" onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}>

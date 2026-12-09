@@ -32,6 +32,7 @@ jest.mock(
       </a>
     ),
     useSearchParams: () => [new URLSearchParams(), jest.fn()],
+    useLocation: () => ({ pathname: '/' }),
   }),
   { virtual: true }
 );

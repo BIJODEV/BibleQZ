@@ -6,6 +6,7 @@ import MetaTags from './components/SEO/MetaTags';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
+import { HeaderToneProvider } from './components/Layout/headerTone';
 import Contact from './components/Layout/Contact';
 import Home from './pages/Home';
 import CreateQuiz from './pages/CreateQuiz';
@@ -28,6 +29,7 @@ function App() {
       <AuthProvider>
         <ToastProvider>
           <Router>
+            <HeaderToneProvider>
             <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
               <Header />
               <main className="flex-grow">
@@ -51,6 +53,7 @@ function App() {
               </main>
               <Footer />
             </div>
+            </HeaderToneProvider>
           </Router>
         </ToastProvider>
       </AuthProvider>

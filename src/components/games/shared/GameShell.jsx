@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft, Check, X } from 'lucide-react';
+import { useHeaderTone } from '../../Layout/headerTone';
 
 export const TEAM_STYLES = {
   teamA: { name: 'Team A', solid: 'bg-brand-blue', text: 'text-brand-blue', ring: 'ring-brand-blue' },
@@ -50,6 +51,7 @@ const GameShell = ({
   children,
 }) => {
   const dark = tone === 'dark';
+  useHeaderTone(dark ? 'dark' : 'paper');
   const pct = progress && progress.total ? Math.round((progress.current / progress.total) * 100) : null;
 
   return (
