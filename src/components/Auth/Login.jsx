@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import Button from '../UI/Button';
 import Input from '../UI/Input';
-import { Church } from 'lucide-react';
+import QuizScreenFragment from '../Home/QuizScreenFragment';
 
 const GoogleIcon = (props) => (
   <svg viewBox="0 0 48 48" width="20" height="20" {...props}>
@@ -19,6 +18,11 @@ const GoogleIcon = (props) => (
   </svg>
 );
 
+const primaryButton =
+  'w-full min-h-[56px] inline-flex items-center justify-center gap-3 rounded-2xl bg-ink px-6 text-lg font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-60';
+const quietButton =
+  'min-h-[56px] inline-flex items-center justify-center rounded-2xl bg-white px-6 text-lg font-semibold text-ink hover:bg-sky-tint-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue';
+
 const Login = () => {
   const [activeTab, setActiveTab] = useState('google'); // 'google' or 'phone'
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -29,6 +33,19 @@ const Login = () => {
   const [error, setError] = useState('');
 
   const { signInWithGoogle, sendOTP, verifyOTP } = useAuth();
+
+  // The reCAPTCHA is tied to the container below; drop it with this screen so the next visit makes a fresh one.
+  useEffect(
+    () => () => {
+      try {
+        window.recaptchaVerifier?.clear();
+      } catch {
+        /* already gone */
+      }
+      window.recaptchaVerifier = undefined;
+    },
+    []
+  );
 
   const handleGoogleSignIn = async () => {
     try {
@@ -55,7 +72,7 @@ const Login = () => {
       // Format phone number (add country code if missing)
       let formattedNumber = phoneNumber;
       if (!phoneNumber.startsWith('+')) {
-        formattedNumber = `+91${phoneNumber}`; // Default to India, you can make this dynamic
+        formattedNumber = `+91${phoneNumber}`; // Default to India
       }
 
       const result = await sendOTP(formattedNumber);
@@ -99,78 +116,75 @@ const Login = () => {
     setError('');
   };
 
+  const tabClass = (tab) =>
+    `flex-1 min-h-[48px] rounded-xl px-4 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+      activeTab === tab ? 'bg-white text-ink' : 'text-ink/70 hover:text-ink'
+    }`;
+
   return (
-    <div className="py-12 md:py-16 px-4 flex items-center justify-center">
-      <div className="max-w-md w-full">
-        <div className="card text-center">
-          <div className="bg-brand-violet w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-brand">
-            <Church className="w-9 h-9 text-white" />
-          </div>
+    <section className="grid lg:grid-cols-12 lg:min-h-[calc(100svh-4.5rem)]">
+      {/* What you get */}
+      <div className="lg:col-span-7 bg-night text-white px-4 sm:px-8 lg:pl-[calc((100vw-1024px)/2+1rem)] xl:pl-[calc((100vw-1280px)/2+1rem)] 2xl:pl-[calc((100vw-1536px)/2+1rem)] lg:pr-16 pt-14 pb-12 md:pt-20 lg:pb-24">
+        <h1 className="font-display text-5xl md:text-7xl leading-[1] tracking-[-0.02em] max-w-[14ch]">
+          Create a quiz for your group
+        </h1>
+        <p className="mt-6 text-lg md:text-xl leading-relaxed text-white/90 max-w-[46ch]">
+          Write the questions once, share one link, and watch the answers arrive as people finish. Nobody answering
+          needs an account.
+        </p>
+        <div className="hidden lg:block mt-14 max-w-xl">
+          <QuizScreenFragment />
+        </div>
+      </div>
 
-          <h1 className="text-3xl font-heading font-bold text-ink mb-2">Welcome to BibleQ</h1>
-          <p className="text-slate-body mb-8">Sign in to create and manage your Bible quizzes</p>
+      {/* Sign in */}
+      <div className="lg:col-span-5 bg-paper-tone px-4 sm:px-8 lg:px-12 xl:px-16 pt-12 pb-14 md:pt-16 lg:pt-24 lg:pb-24">
+        <div className="w-full max-w-md">
+          <h2 className="text-3xl font-semibold tracking-[-0.01em] text-ink">Sign in to start</h2>
+          <p className="mt-2 text-base text-ink/80">Free. Your quizzes and their results stay in your account.</p>
 
-          {/* Tab Navigation */}
-          <div role="tablist" aria-label="Sign-in methods" className="flex border-b border-mist mb-6">
+          <div role="tablist" aria-label="Sign-in methods" className="mt-8 flex gap-1 rounded-2xl bg-ink/[0.06] p-1">
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'google'}
               onClick={() => switchTab('google')}
-              className={`flex-1 py-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-t-btn ${
-                activeTab === 'google'
-                  ? 'text-brand-blue border-b-2 border-brand-blue'
-                  : 'text-slate-body hover:text-ink'
-              }`}
+              className={tabClass('google')}
             >
-              Google Sign-In
+              Google
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'phone'}
               onClick={() => switchTab('phone')}
-              className={`flex-1 py-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-t-btn ${
-                activeTab === 'phone'
-                  ? 'text-brand-blue border-b-2 border-brand-blue'
-                  : 'text-slate-body hover:text-ink'
-              }`}
+              className={tabClass('phone')}
             >
               Phone OTP
             </button>
           </div>
 
-          {/* Error Message */}
-          {error && (
-            <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-left">
-              <p className="text-red-700 text-sm">{error}</p>
-            </div>
-          )}
-
-          {/* Google Sign-In */}
-          {activeTab === 'google' && (
-            <div className="space-y-4">
-              <Button
-                variant="secondary"
-                onClick={handleGoogleSignIn}
-                disabled={loading}
-                className="w-full p-4"
-              >
-                <GoogleIcon aria-hidden="true" />
-                <span className="font-medium text-ink">
-                  {loading ? 'Signing in...' : 'Continue with Google'}
-                </span>
-              </Button>
-
-              <p className="text-sm text-slate-body">
-                Secure sign-in with your Google account
+          <div className="min-h-[1rem]" aria-live="assertive">
+            {error && (
+              <p role="alert" className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-base text-rose-800">
+                {error}
               </p>
+            )}
+          </div>
+
+          {activeTab === 'google' && (
+            <div className="mt-5">
+              <button type="button" onClick={handleGoogleSignIn} disabled={loading} className={primaryButton}>
+                <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+                  <GoogleIcon aria-hidden="true" />
+                </span>
+                {loading ? 'Signing in…' : 'Continue with Google'}
+              </button>
             </div>
           )}
 
-          {/* Phone OTP */}
           {activeTab === 'phone' && (
-            <div className="space-y-4">
+            <div className="mt-5">
               {!otpSent ? (
                 <form
                   onSubmit={(e) => {
@@ -179,9 +193,9 @@ const Login = () => {
                   }}
                   className="space-y-4"
                 >
-                  <div className="text-left">
-                    <label htmlFor="login-phone-number" className="block text-sm font-medium text-ink mb-2">
-                      Phone Number *
+                  <div>
+                    <label htmlFor="login-phone-number" className="block text-base font-semibold text-ink mb-2">
+                      Phone number
                     </label>
                     <Input
                       id="login-phone-number"
@@ -191,20 +205,14 @@ const Login = () => {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="Enter your phone number"
+                      className="min-h-[52px] !text-base"
                       required
                     />
-                    <p className="text-xs text-slate-body mt-1">
-                      Include country code (e.g., +1 or +91; defaults to +91 if omitted)
-                    </p>
+                    <p className="text-sm text-ink/75 mt-2">With the country code, like +44. Without one, +91 is used.</p>
                   </div>
-
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-3"
-                  >
-                    {loading ? 'Sending OTP...' : 'Send OTP'}
-                  </Button>
+                  <button type="submit" disabled={loading} className={primaryButton}>
+                    {loading ? 'Sending OTP…' : 'Send OTP'}
+                  </button>
                 </form>
               ) : (
                 <form
@@ -214,15 +222,12 @@ const Login = () => {
                   }}
                   className="space-y-4"
                 >
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
-                    <p className="text-green-700 text-sm">
-                      OTP sent to {phoneNumber}
-                    </p>
-                  </div>
-
-                  <div className="text-left">
-                    <label htmlFor="login-otp-code" className="block text-sm font-medium text-ink mb-2">
-                      Enter OTP *
+                  <p className="rounded-xl bg-emerald-50 px-4 py-3 text-base text-emerald-800">
+                    Code sent to {phoneNumber}.
+                  </p>
+                  <div>
+                    <label htmlFor="login-otp-code" className="block text-base font-semibold text-ink mb-2">
+                      The 6-digit code
                     </label>
                     <Input
                       id="login-otp-code"
@@ -233,40 +238,32 @@ const Login = () => {
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="Enter 6-digit OTP"
                       maxLength={6}
+                      className="min-h-[52px] !text-lg tracking-[0.2em]"
                       required
                     />
                   </div>
-
-                  <div className="flex space-x-2">
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="flex-1 py-3"
-                    >
-                      {loading ? 'Verifying...' : 'Verify OTP'}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={resetPhoneAuth}
-                      className="px-4 py-3"
-                    >
+                  <div className="flex gap-2">
+                    <button type="submit" disabled={loading} className={`${primaryButton} flex-1`}>
+                      {loading ? 'Verifying…' : 'Verify OTP'}
+                    </button>
+                    <button type="button" onClick={resetPhoneAuth} className={quietButton}>
                       Back
-                    </Button>
+                    </button>
                   </div>
                 </form>
               )}
             </div>
           )}
 
-          {/* Privacy Notice */}
-          <div className="mt-8 p-4 bg-slate-50 border border-mist/60 rounded-lg">
-            <p className="text-xs text-slate-body text-center">
-              Your sign-in data is used solely for quiz creation and results management.
-            </p>
-          </div>
+          {/* Firebase draws its invisible reCAPTCHA here for phone sign-in. */}
+          <div id="recaptcha-container" />
+
+          <p className="mt-8 text-sm text-ink/75">
+            Your sign-in is used only to keep your quizzes and their results.
+          </p>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
