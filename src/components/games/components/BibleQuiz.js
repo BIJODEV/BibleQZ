@@ -4,7 +4,8 @@ import { bibleQuestions as malayalamQuestions } from '../../../data/games/BibleQ
 import { oldTestamentQuestions } from '../../../data/games/OldTestamentData';
 import { newTestamentData as newTestamentQuestions } from '../../../data/games/NewTestamentData';
 import { useToast } from '../../../contexts/ToastContext';
-import GameShell, { OptionButton } from '../shared/GameShell';
+import { useFinishBeat } from '../../UI/motion';
+import GameShell, { OptionButton, RevealPanel } from '../shared/GameShell';
 import { ChoiceGroup, Choice, LanguageChoice, SetupScreen, ResultsScreen, TurnChip } from '../shared/GameScreens';
 
 const QUESTION_OPTIONS = [6, 12, 18, 24, 30, 36];
@@ -48,6 +49,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
   const { toast } = useToast();
   const initial = useRef(loadSetup()).current;
   const [phase, setPhase] = useState('setup'); // setup | playing | results
+  const { finishing, finish } = useFinishBeat();
   const [language, setLanguage] = useState(initial.language);
   const [quizType, setQuizType] = useState(initial.quizType);
   const [selectedBook, setSelectedBook] = useState(initial.selectedBook);
@@ -57,6 +59,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
   const [score, setScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const nextRef = useRef(null);
+  const answersRef = useRef(null);
 
   const books = quizType === 'old' ? OLD_BOOKS : quizType === 'new' ? NEW_BOOKS : [];
   const isMalayalam = language === 'malayalam';
@@ -121,15 +124,15 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
   );
 
   const nextQuestion = useCallback(() => {
-    setSelectedAnswer(null);
     if (!isLast) {
+      setSelectedAnswer(null);
       const next = currentQuestionIndex + 1;
       setCurrentQuestionIndex(next);
       if (teamMode) setCurrentTeam(questionTeam(next));
     } else {
-      setPhase('results');
+      finish(() => setPhase('results'));
     }
-  }, [isLast, currentQuestionIndex, teamMode, setCurrentTeam]);
+  }, [isLast, currentQuestionIndex, teamMode, setCurrentTeam, finish]);
 
   // Move focus to "Next" after answering, so Enter / Space continues.
   useEffect(() => {
@@ -261,6 +264,8 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
 
   return (
     <GameShell
+      finishing={finishing}
+      focus={answered}
       title="Bible Quiz"
       accent="bg-brand-blue"
       onExit={onBack}
@@ -295,6 +300,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
             style={{ '--stagger-base': '120ms' }}
             role="group"
             aria-label="Answers"
+            ref={answersRef}
           >
             {current.options.map((option, i) => {
               let state = 'idle';
@@ -320,7 +326,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
 
           <div className="mt-6 min-h-[2rem]" aria-live="polite">
             {answered ? (
-              <div className="rounded-2xl bg-white/10 p-5 md:p-6 origin-top animate-pop-in motion-reduce:animate-none">
+              <RevealPanel className="p-5 md:p-6" getFrom={() => answersRef.current?.children[selectedAnswer]}>
                 <p className="text-xl font-semibold">
                   {gotIt ? 'Correct.' : <>Not quite. It’s <span lang={isMalayalam ? 'ml' : undefined}>{rightAnswer}</span>.</>}
                   {teamMode && gotIt && (
@@ -343,7 +349,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
                 >
                   {isLast ? 'See results' : 'Next question'}
                 </button>
-              </div>
+              </RevealPanel>
             ) : (
               <p className="text-base text-white/70">
                 Tap an answer<span className="hidden md:inline">, or press 1–4</span>.

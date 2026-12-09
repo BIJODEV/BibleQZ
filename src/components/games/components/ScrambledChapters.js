@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { bibleBooks, bibleBooks2 } from '../../../data/games/scrambledData';
+import { useFinishBeat } from '../../UI/motion';
 import GameShell, { TEAM_STYLES } from '../shared/GameShell';
 import { SetupScreen, ResultsScreen, TimerBar, TurnChip, GuessInput, DarkButton } from '../shared/GameScreens';
 
@@ -24,6 +25,7 @@ const scramble = (word) => {
 
 const ScrambledChapters = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
   const [phase, setPhase] = useState('setup'); // setup | ready | playing | results
+  const { finishing, finish } = useFinishBeat();
   const [roundTeam, setRoundTeam] = useState(null); // teamA | teamB | null (solo)
   const [words, setWords] = useState([]);
   const [index, setIndex] = useState(0);
@@ -76,9 +78,9 @@ const ScrambledChapters = ({ onBack, teamMode, teams, setTeams, currentTeam, set
       setCurrentTeam('teamB');
       setPhase('ready');
     } else {
-      setPhase('results');
+      finish(() => setPhase('results'));
     }
-  }, [teamMode, roundTeam, setCurrentTeam]);
+  }, [teamMode, roundTeam, setCurrentTeam, finish]);
 
   // The round clock.
   useEffect(() => {
@@ -163,6 +165,7 @@ const ScrambledChapters = ({ onBack, teamMode, teams, setTeams, currentTeam, set
 
   const shell = (children, progress) => (
     <GameShell
+      finishing={finishing}
       title="Scrambled"
       accent="bg-emerald-600"
       onExit={onBack}

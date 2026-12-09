@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { bibleTimelineEvents } from '../../../data/games/bibleTimelineData';
+import { useFinishBeat } from '../../UI/motion';
 import GameShell from '../shared/GameShell';
 import OrderList, { shuffleAway } from '../shared/OrderList';
 import { LanguageChoice, SetupScreen, ResultsScreen, TimerBar, TurnChip, DarkButton } from '../shared/GameScreens';
@@ -34,6 +35,7 @@ const pickEvents = (all, usedIds) => {
 
 const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
   const [phase, setPhase] = useState('setup'); // setup | playing | results
+  const { finishing, finish } = useFinishBeat();
   const [language, setLanguage] = useState(loadLanguage);
   const [round, setRound] = useState(0);
   const [usedIds, setUsedIds] = useState([]);
@@ -112,7 +114,7 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
 
   const nextRound = () => {
     if (round + 1 >= ROUNDS) {
-      setPhase('results');
+      finish(() => setPhase('results'));
       return;
     }
     if (teamMode) setCurrentTeam(currentTeam === 'teamA' ? 'teamB' : 'teamA');
@@ -176,6 +178,8 @@ const BibleTimeline = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
 
   return (
     <GameShell
+      finishing={finishing}
+      focus={!!outcome}
       title="Timeline"
       accent={ACCENT}
       onExit={onBack}

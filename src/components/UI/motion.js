@@ -132,3 +132,64 @@ export const useSlidingIndicator = (activeKey) => {
     indicatorStyle: style ? { position: 'absolute', ...style } : { position: 'absolute', opacity: 0 },
   };
 };
+
+/*
+ * A short, felt pause before a finish: call finish(fn) and `finishing` is true for
+ * CONFIRM_MS, so the screen can mark the moment (the score settles, the rest dims),
+ * then fn runs. Without motion it runs at once.
+ */
+export const CONFIRM_MS = 400;
+
+export const useFinishBeat = () => {
+  const [finishing, setFinishing] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const finish = useCallback((fn) => {
+    if (timer.current) return;
+    if (prefersReducedMotion()) {
+      fn();
+      return;
+    }
+    setFinishing(true);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setFinishing(false);
+      fn();
+    }, CONFIRM_MS);
+  }, []);
+  return { finishing, finish };
+};
+
+/*
+ * Opens an element with a circular wipe that starts at another element (the answer that was
+ * tapped), so the eye follows one thing growing rather than a new thing appearing.
+ * Returns a ref for the element that opens. getFrom returns the source element, or null to
+ * start from the top left corner.
+ */
+export const useRevealFrom = (getFrom) => {
+  const ref = useRef(null);
+  const getFromRef = useRef(getFrom);
+  getFromRef.current = getFrom;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !el.animate || prefersReducedMotion()) return;
+    const box = el.getBoundingClientRect();
+    const from = getFromRef.current?.();
+    let x = 24;
+    let y = 0;
+    if (from) {
+      const r = from.getBoundingClientRect();
+      x = r.left + r.width / 2 - box.left;
+      y = r.top + r.height / 2 - box.top;
+    }
+    const reach = Math.hypot(Math.max(x, box.width - x), Math.max(Math.abs(y), box.height - y)) + 8;
+    el.animate(
+      [
+        { clipPath: `circle(0px at ${x}px ${y}px)`, opacity: 0.6 },
+        { clipPath: `circle(${reach}px at ${x}px ${y}px)`, opacity: 1 },
+      ],
+      { duration: 380, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }
+    );
+  }, []);
+  return ref;
+};

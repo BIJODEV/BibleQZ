@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { useHeaderTone } from '../../Layout/headerTone';
 import { AnimatedNumber, FLIGHT_MS, useScoreFlights } from './ScoreFlight';
+import { useRevealFrom } from '../../UI/motion';
 
 export const TEAM_STYLES = {
   teamA: { name: 'Team A', solid: 'bg-brand-blue', text: 'text-brand-blue', ring: 'ring-brand-blue' },
@@ -9,7 +10,7 @@ export const TEAM_STYLES = {
 };
 
 /* Scoreboard for team play: the team whose turn it is stands out. */
-export const TeamScoreboard = ({ teams, currentTeam, tone = 'dark', registerTarget }) => (
+export const TeamScoreboard = ({ teams, currentTeam, tone = 'dark', registerTarget, settling }) => (
   <div className="flex items-center gap-2" aria-label="Team scores">
     {['teamA', 'teamB'].map((key) => {
       const t = TEAM_STYLES[key];
@@ -19,6 +20,8 @@ export const TeamScoreboard = ({ teams, currentTeam, tone = 'dark', registerTarg
           key={key}
           ref={registerTarget ? registerTarget(key) : undefined}
           className={`flex items-baseline gap-2 rounded-full px-3.5 py-1.5 transition-colors duration-200 ${
+            settling ? 'animate-settle motion-reduce:animate-none' : ''
+          } ${
             active
               ? `${t.solid} text-white`
               : tone === 'dark'
@@ -52,6 +55,8 @@ const GameShell = ({
   teams,
   currentTeam,
   tone = 'dark',
+  focus = false, // an answer is showing: quieten the frame so the stage is the loud thing
+  finishing = false, // the last answer is in: only the score stays lit while it settles
   children,
 }) => {
   const dark = tone === 'dark';
@@ -66,7 +71,11 @@ const GameShell = ({
     <section className={`${dark ? 'bg-night text-white' : 'bg-paper-tone text-ink'} min-h-[calc(100svh-4.5rem)] flex flex-col`}>
       <div className="container mx-auto px-4 pt-5 md:pt-7">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <div className="flex items-center gap-4 min-w-0">
+          <div
+            className={`flex items-center gap-4 min-w-0 transition-opacity duration-300 ease-in-out ${
+              focus || finishing ? 'opacity-50 hover:opacity-100 focus-within:opacity-100' : ''
+            }`}
+          >
             <button
               type="button"
               onClick={onExit}
@@ -84,17 +93,23 @@ const GameShell = ({
           </div>
           <div className="flex items-center gap-4">
             {progress && (
-              <span className={`text-sm tabular-nums ${dark ? 'text-white/80' : 'text-ink/75'}`}>
+              <span
+                className={`text-sm tabular-nums transition-opacity duration-300 ease-in-out ${dark ? 'text-white/80' : 'text-ink/75'} ${
+                  focus || finishing ? 'opacity-50' : ''
+                }`}
+              >
                 {progress.current} of {progress.total}
               </span>
             )}
             {teamMode ? (
-              <TeamScoreboard teams={teams} currentTeam={currentTeam} tone={tone} registerTarget={flights.register} />
+              <TeamScoreboard teams={teams} currentTeam={currentTeam} tone={tone} registerTarget={flights.register} settling={finishing} />
             ) : (
               score != null && (
                 <span
                   ref={flights.register('solo')}
-                  className={`inline-block rounded-full px-3.5 py-1.5 text-sm font-semibold ${dark ? 'bg-white/10' : 'bg-white'}`}
+                  className={`inline-block rounded-full px-3.5 py-1.5 text-sm font-semibold ${dark ? 'bg-white/10' : 'bg-white'} ${
+                    finishing ? 'animate-settle motion-reduce:animate-none' : ''
+                  }`}
                 >
                   Score{' '}
                   <span className="text-lg font-bold tabular-nums ml-1">
@@ -112,14 +127,22 @@ const GameShell = ({
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className={`mt-4 h-1.5 w-full rounded-full overflow-hidden ${dark ? 'bg-white/15' : 'bg-ink/10'}`}
+            className={`mt-4 h-1.5 w-full rounded-full overflow-hidden transition-opacity duration-300 ease-in-out ${dark ? 'bg-white/15' : 'bg-ink/10'} ${
+              focus || finishing ? 'opacity-50' : ''
+            }`}
           >
             <div className={`h-full rounded-full transition-[width] duration-500 ease-in-out ${accent}`} style={{ width: `${pct}%` }} />
           </div>
         )}
       </div>
       {/* The stage arrives after the frame: the container moves first, its parts follow. */}
-      <div className="flex-1 flex animate-stage-in motion-reduce:animate-none">{children}</div>
+      <div
+        className={`flex-1 flex animate-stage-in motion-reduce:animate-none transition-opacity duration-300 ease-in-out ${
+          finishing ? 'opacity-40' : ''
+        }`}
+      >
+        {children}
+      </div>
       {flights.layer}
     </section>
   );
@@ -144,15 +167,37 @@ export const OptionButton = ({ letter, state = 'idle', onClick, disabled, childr
       }`}
     >
       <span
-        className={`w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center text-base font-bold ${
+        className={`relative w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center text-base font-bold transition-colors duration-200 ${
           state === 'idle' ? 'bg-white/15' : 'bg-black/15'
         }`}
         aria-hidden="true"
       >
-        {state === 'correct' ? <Check className="w-5 h-5" /> : state === 'wrong' ? <X className="w-5 h-5" /> : letter}
+        {/* The letter blurs away as the tick or cross blurs in: a morph, not a swap. */}
+        <span
+          className={`transition-[opacity,filter,transform] duration-200 ease-out ${
+            state === 'correct' || state === 'wrong' ? 'opacity-0 blur-[4px] scale-75' : ''
+          }`}
+        >
+          {letter}
+        </span>
+        {(state === 'correct' || state === 'wrong') && (
+          <span className="absolute inset-0 flex items-center justify-center animate-blur-in motion-reduce:animate-none">
+            {state === 'correct' ? <Check className="w-5 h-5" /> : <X className="w-5 h-5" />}
+          </span>
+        )}
       </span>
       <span className="flex-1">{children}</span>
     </button>
+  );
+};
+
+/* The answer panel: opens with a wipe that starts at what was tapped (or the top left). */
+export const RevealPanel = ({ getFrom, className = '', children }) => {
+  const ref = useRevealFrom(getFrom);
+  return (
+    <div ref={ref} className={`rounded-2xl bg-white/10 ${className}`}>
+      {children}
+    </div>
   );
 };
 

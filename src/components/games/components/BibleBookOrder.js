@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { bibleBooks, bibleBooksMalayalam } from '../../../data/games/bibleBooksData';
+import { useFinishBeat } from '../../UI/motion';
 import GameShell from '../shared/GameShell';
 import OrderList, { shuffleAway } from '../shared/OrderList';
 import { ChoiceGroup, Choice, LanguageChoice, SetupScreen, ResultsScreen, TimerBar, TurnChip, DarkButton } from '../shared/GameScreens';
@@ -38,6 +39,7 @@ const pickRun = (books, usedStarts) => {
 
 const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
   const [phase, setPhase] = useState('setup'); // setup | playing | results
+  const { finishing, finish } = useFinishBeat();
   const [setup, setSetup] = useState(loadSetup);
   const [round, setRound] = useState(0);
   const [usedStarts, setUsedStarts] = useState([]);
@@ -116,7 +118,7 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
 
   const nextRound = () => {
     if (round + 1 >= ROUNDS) {
-      setPhase('results');
+      finish(() => setPhase('results'));
       return;
     }
     if (teamMode) setCurrentTeam(currentTeam === 'teamA' ? 'teamB' : 'teamA');
@@ -179,6 +181,8 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
 
   return (
     <GameShell
+      finishing={finishing}
+      focus={!!outcome}
       title="Book Order"
       accent={ACCENT}
       onExit={onBack}

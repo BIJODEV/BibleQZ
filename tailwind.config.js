@@ -38,6 +38,22 @@ module.exports = {
         'in-out': 'cubic-bezier(0.65, 0, 0.35, 1)',
       },
       keyframes: {
+        // Icon changes morph through a blur instead of a hard swap.
+        'blur-in': {
+          from: { opacity: '0', filter: 'blur(4px)', transform: 'scale(0.7)' },
+          to: { opacity: '1', filter: 'blur(0)', transform: 'none' },
+        },
+        // The score takes a breath before the results: a felt "done", no bounce.
+        settle: {
+          '0%': { transform: 'none' },
+          '45%': { transform: 'scale(1.08)' },
+          '100%': { transform: 'none' },
+        },
+        // Results open like a lens from the score chip in the top corner.
+        'wipe-in': {
+          from: { clipPath: 'circle(0% at 92% 0%)' },
+          to: { clipPath: 'circle(150% at 92% 0%)' },
+        },
         'pop-in': {
           from: { opacity: '0', transform: 'translateY(6px) scale(0.95)' },
           to: { opacity: '1', transform: 'none' },
@@ -68,6 +84,9 @@ module.exports = {
         },
       },
       animation: {
+        'blur-in': 'blur-in 220ms cubic-bezier(0.25, 1, 0.5, 1) both',
+        settle: 'settle 400ms cubic-bezier(0.65, 0, 0.35, 1) both',
+        'wipe-in': 'wipe-in 650ms cubic-bezier(0.65, 0, 0.35, 1) both',
         'pop-in': 'pop-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both',
         'drop-in': 'drop-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both',
         'shrink-out': 'shrink-out 150ms cubic-bezier(0.5, 0, 0.75, 0) both',

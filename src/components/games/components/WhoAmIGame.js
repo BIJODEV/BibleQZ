@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { bibleCharacters as englishCharacters } from '../../../data/games/WhoAmIData';
 import { bibleCharacters as malayalamCharacters } from '../../../data/games/WhoAmIDataMalayalam';
-import GameShell from '../shared/GameShell';
+import { useFinishBeat } from '../../UI/motion';
+import GameShell, { RevealPanel } from '../shared/GameShell';
 import {
   ChoiceGroup,
   Choice,
@@ -44,6 +45,7 @@ const loadSetup = () => {
 const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
   const initial = useRef(loadSetup()).current;
   const [phase, setPhase] = useState('setup'); // setup | playing | results
+  const { finishing, finish } = useFinishBeat();
   const [language, setLanguage] = useState(initial.language);
   const [count, setCount] = useState(initial.count);
   const [queue, setQueue] = useState([]);
@@ -143,7 +145,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
   const nextCharacter = () => {
     const played = index + 1;
     if (played >= queue.length) {
-      setPhase('results');
+      finish(() => setPhase('results'));
       return;
     }
     if (teamMode) setCurrentTeam(currentTeam === 'teamA' ? 'teamB' : 'teamA');
@@ -212,6 +214,8 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
 
   return (
     <GameShell
+      finishing={finishing}
+      focus={!!outcome}
       title="Who Am I?"
       accent="bg-amber-500"
       onExit={onBack}
@@ -263,7 +267,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
 
           <div className="mt-10 max-w-2xl" aria-live="polite">
             {outcome ? (
-              <div className="rounded-2xl bg-white/10 p-6 origin-top animate-pop-in motion-reduce:animate-none">
+              <RevealPanel className="p-6">
                 <p className="text-xl md:text-2xl">
                   {outcome.kind === 'right' ? 'Right, it’s ' : 'It was '}
                   <span className="font-bold text-amber-300" lang={lang}>
@@ -286,7 +290,7 @@ const WhoAmIGame = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrent
                 <DarkButton ref={nextRef} className="mt-5" onClick={nextCharacter}>
                   {index + 1 >= queue.length ? 'See results' : 'Next character'}
                 </DarkButton>
-              </div>
+              </RevealPanel>
             ) : (
               <GuessInput
                 ref={inputRef}

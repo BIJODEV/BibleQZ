@@ -80,8 +80,26 @@ const OrderList = ({ items, getKey, getLabel, renderDetail, onChange, accent = '
     lastTops.current = tops;
   }, [items]);
 
+  /* Pushed past the top or bottom, a row gives a little and springs back: resistance, not a wall. */
+  const rubberBand = (index, dir) => {
+    const el = rowRefs.current.get(getKey(items[index]));
+    setAnnouncement(`${getLabel(items[index])} is already ${dir < 0 ? 'first' : 'last'}.`);
+    if (!el || !el.animate || prefersReducedMotion()) return;
+    el.animate(
+      [
+        { transform: 'none' },
+        { transform: `translateY(${dir * 8}px) scale(0.995, 1.012)`, offset: 0.35 },
+        { transform: 'none' },
+      ],
+      { duration: 340, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' }
+    );
+  };
+
   const nudge = (index, to) => {
-    if (to < 0 || to >= items.length) return;
+    if (to < 0 || to >= items.length) {
+      rubberBand(index, to < 0 ? -1 : 1);
+      return;
+    }
     onChange(moveItem(items, index, to));
     setSelectedKey(null);
     setAnnouncement(`${getLabel(items[index])} moved to position ${to + 1}.`);
@@ -187,14 +205,14 @@ const OrderList = ({ items, getKey, getLabel, renderDetail, onChange, accent = '
                   <div className="flex items-center gap-1.5 pr-2">
                     <ArrowButton
                       label={`Move ${getLabel(item)} up`}
-                      disabled={index === 0}
+                      atEdge={index === 0}
                       onClick={() => nudge(index, index - 1)}
                     >
                       <ArrowUp className="w-5 h-5" aria-hidden="true" />
                     </ArrowButton>
                     <ArrowButton
                       label={`Move ${getLabel(item)} down`}
-                      disabled={index === items.length - 1}
+                      atEdge={index === items.length - 1}
                       onClick={() => nudge(index, index + 1)}
                     >
                       <ArrowDown className="w-5 h-5" aria-hidden="true" />
@@ -234,14 +252,15 @@ const ItemText = ({ label, detail }) => (
 );
 
 // aria-disabled rather than disabled, so focus stays on the arrow when its item reaches an end.
-const ArrowButton = ({ label, disabled, onClick, children }) => (
+/* At the edge it still answers a tap (the row rubber-bands), but looks quieter. */
+const ArrowButton = ({ label, atEdge, onClick, children }) => (
   <button
     type="button"
     aria-label={label}
-    aria-disabled={disabled || undefined}
-    onClick={disabled ? undefined : onClick}
+    aria-disabled={atEdge || undefined}
+    onClick={onClick}
     className={`w-12 h-12 flex items-center justify-center rounded-xl bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-      disabled ? 'opacity-30 cursor-default' : 'hover:bg-white/25'
+      atEdge ? 'opacity-30 cursor-default' : 'hover:bg-white/25'
     }`}
   >
     {children}

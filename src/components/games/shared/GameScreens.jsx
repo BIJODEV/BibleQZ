@@ -125,7 +125,7 @@ export const ResultsScreen = ({
 }) => {
   const winner = teams.teamA === teams.teamB ? null : teams.teamA > teams.teamB ? 'teamA' : 'teamB';
   return (
-    <section className="relative isolate overflow-hidden bg-night text-white min-h-[calc(100svh-4.5rem)] flex items-end">
+    <section className="relative isolate overflow-hidden bg-night text-white min-h-[calc(100svh-4.5rem)] flex items-end animate-wipe-in motion-reduce:animate-none">
       <img
         src={PHOTO(photo, 1920)}
         srcSet={`${PHOTO(photo, 960)} 960w, ${PHOTO(photo, 1920)} 1920w`}
@@ -134,7 +134,7 @@ export const ResultsScreen = ({
         className="absolute inset-0 -z-10 h-full w-full object-cover"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/70 to-night/30" aria-hidden="true" />
-      <div className="container mx-auto px-4 py-14 md:py-20 stagger-in">
+      <div className="container mx-auto px-4 py-14 md:py-20 stagger-in" style={{ '--stagger-base': '250ms' }}>
         <p className="text-lg text-white/85">
           {gameName}
           {detail ? ` · ${detail}` : ''}

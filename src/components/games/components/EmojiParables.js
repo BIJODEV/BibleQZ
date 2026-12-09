@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { emojiParables } from '../../../data/games/emojiParablesData';
-import GameShell from '../shared/GameShell';
+import { useFinishBeat } from '../../UI/motion';
+import GameShell, { RevealPanel } from '../shared/GameShell';
 import { LanguageChoice, SetupScreen, ResultsScreen, TimerBar, TurnChip, GuessInput, DarkButton } from '../shared/GameScreens';
 
 const ROUNDS = 8;
@@ -48,6 +49,7 @@ const loadLanguage = () => {
 
 const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
   const [phase, setPhase] = useState('setup'); // setup | playing | results
+  const { finishing, finish } = useFinishBeat();
   const [language, setLanguage] = useState(loadLanguage);
   const [queue, setQueue] = useState([]);
   const [round, setRound] = useState(0);
@@ -125,7 +127,7 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
   const nextRound = () => {
     const next = round + 1;
     if (next >= queue.length) {
-      setPhase('results');
+      finish(() => setPhase('results'));
       return;
     }
     if (teamMode) setCurrentTeam(currentTeam === 'teamA' ? 'teamB' : 'teamA');
@@ -187,6 +189,8 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
 
   return (
     <GameShell
+      finishing={finishing}
+      focus={!!outcome}
       title="Emoji Parables"
       accent="bg-rose-600"
       onExit={onBack}
@@ -222,7 +226,7 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
 
           <div className="mt-10 max-w-2xl" aria-live="polite">
             {outcome ? (
-              <div className="rounded-2xl bg-white/10 p-6 origin-top animate-pop-in motion-reduce:animate-none">
+              <RevealPanel className="p-6">
                 <p className="text-xl md:text-2xl">
                   {outcome.kind === 'right' ? 'Right: ' : 'It was '}
                   <span className="font-bold text-rose-300" lang={lang}>
@@ -241,7 +245,7 @@ const EmojiParables = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurr
                 <DarkButton ref={nextRef} className="mt-5" onClick={nextRound}>
                   {round + 1 >= queue.length ? 'See results' : 'Next round'}
                 </DarkButton>
-              </div>
+              </RevealPanel>
             ) : (
               <GuessInput
                 ref={inputRef}
