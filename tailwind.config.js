@@ -16,10 +16,13 @@ module.exports = {
         'mist': '#DCE3F0',
         'sky-tint-1': '#EAF4FB',
         'sky-tint-2': '#F1EAFB',
+        'night': '#0E1726',
+        'paper-tone': '#F4F6F9',
       },
       fontFamily: {
         'scripture': ['Georgia', 'serif'],
         'heading': ['Poppins', 'sans-serif'],
+        'display': ['"EB Garamond"', 'Georgia', 'serif'],
       },
       borderRadius: {
         'btn': '10px',

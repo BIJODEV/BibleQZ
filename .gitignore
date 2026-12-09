@@ -24,3 +24,6 @@ yarn-error.log*
 
 # superpowers scratch/workflow state
 .superpowers/
+
+# local design-review screenshots
+.taste-skill/

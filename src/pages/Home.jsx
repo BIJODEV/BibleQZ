@@ -1,301 +1,312 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import MetaTags from '../components/SEO/MetaTags';
 import Button from '../components/UI/Button';
+import HeroVerseSlider from '../components/Home/HeroVerseSlider';
 import KnowMyChurchPromo from '../components/promotions/KnowMyChurchPromo';
-import bibleGamesImage from '../assets/images/games.png';
 import {
-  Church,
-  FileText,
-  Share2,
-  BarChart3,
-  History,
-  Mic2,
-  Users,
-  BookOpen,
-  GraduationCap,
-  Heart,
-  Globe,
-  Gamepad2,
-  Check,
-  Timer,
-  Trophy,
-  Star,
+  HelpCircle,
+  Shuffle,
+  UserSquare2,
+  ListOrdered,
+  Hourglass,
+  SmilePlus,
+  ArrowRight,
 } from 'lucide-react';
 
-const FEATURES = [
-  { icon: FileText, title: 'Create Quizzes', shortDesc: 'Custom MCQs', desc: 'Create customized multiple-choice Bible quizzes with explanations.' },
-  { icon: Share2, title: 'Easy Sharing', shortDesc: 'No accounts needed', desc: 'Share instantly. No accounts needed for participants.' },
-  { icon: BarChart3, title: 'Live Results', shortDesc: 'Real-time tracking', desc: 'Track responses and scores in real-time.' },
-  { icon: History, title: 'Results History', shortDesc: 'Track progress', desc: 'Access all quiz results anytime.' },
+const QUIZ_POINTS = [
+  { title: 'Two to four options', desc: 'Multiple choice, with the right answer marked by you.' },
+  { title: 'An explanation per question', desc: 'Shown after each answer, so the quiz teaches as well as tests.' },
+  { title: 'Live results', desc: 'Scores appear as people finish, ranked for you.' },
+  { title: 'Every quiz kept', desc: 'Come back to past quizzes and their results at any time.' },
 ];
 
 const STEPS = [
-  { number: '1', title: 'Create', desc: 'Build quiz with intuitive editor' },
-  { number: '2', title: 'Share', desc: 'Share link with your group' },
-  { number: '3', title: 'Analyze', desc: 'View live results & insights' },
+  {
+    line: 'Write the questions.',
+    desc: 'Add the Bible passage, two to four options and the right answer. An explanation is optional.',
+  },
+  {
+    line: 'Share one link.',
+    desc: 'Paste it into WhatsApp, an email or the projector screen. Nobody answering needs an account.',
+  },
+  {
+    line: 'Watch the answers arrive.',
+    desc: 'Scores update as people finish, and every result stays in your history.',
+  },
 ];
 
-const USE_CASES = [
-  { icon: Mic2, shortTitle: 'Sunday Sermons', shortDesc: 'Reinforce messages', desc: 'Reinforce key points from your message' },
-  { icon: Users, shortTitle: 'Small Groups', shortDesc: 'Engage members', desc: 'Engage every member with interactive study' },
-  { icon: BookOpen, shortTitle: 'Bible Studies', shortDesc: 'Test understanding', desc: 'Test understanding and spark discussion' },
-  { icon: GraduationCap, shortTitle: 'Sunday School', shortDesc: 'All ages', desc: 'Make learning fun for all ages' },
-  { icon: Heart, shortTitle: 'Youth Ministry', shortDesc: 'Connect with youth', desc: 'Connect with youth through interactive content' },
-  { icon: Globe, shortTitle: 'Online Church', shortDesc: 'Virtual services', desc: 'Perfect for virtual services and groups' },
+const MINISTRIES = [
+  { name: 'Sunday sermons', desc: 'Ten questions after the message, while it is still fresh.' },
+  { name: 'Small groups', desc: 'Give the quiet members a way in to the discussion.' },
+  { name: 'Bible studies', desc: 'Check what stuck before you move to the next chapter.' },
+  { name: 'Sunday school', desc: 'Short, friendly questions children can answer on a parent’s phone.' },
+  { name: 'Youth ministry', desc: 'Pair a quiz with a game night and let the teams compete.' },
+  { name: 'Online church', desc: 'Share the link in the chat during a live stream.' },
 ];
 
-const GAME_STATS = [
-  { icon: BarChart3, label: 'Stats' },
-  { icon: Timer, label: 'Timed' },
-  { icon: Trophy, label: 'Rewards' },
-  { icon: Star, label: 'Stars' },
+const GAMES = [
+  { name: 'Bible Quiz', desc: 'Test knowledge', icon: HelpCircle, color: 'bg-brand-blue' },
+  { name: 'Scrambled', desc: 'Unscramble books', icon: Shuffle, color: 'bg-emerald-600' },
+  { name: 'Who Am I?', desc: 'Guess characters', icon: UserSquare2, color: 'bg-amber-500' },
+  { name: 'Book Order', desc: 'Put books in order', icon: ListOrdered, color: 'bg-purple-600' },
+  { name: 'Timeline', desc: 'Chronological order', icon: Hourglass, color: 'bg-indigo-600' },
+  { name: 'Emoji Parables', desc: 'Guess from emojis', icon: SmilePlus, color: 'bg-rose-600' },
 ];
+
+// Adds .is-visible to every .reveal element inside the ref once it scrolls into view.
+const useReveal = () => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return undefined;
+    const els = Array.from(root.querySelectorAll('.reveal'));
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return ref;
+};
+
+const delay = (ms) => ({ transitionDelay: `${ms}ms` });
+
+/* A still of the screen a group member sees after opening the link, plus the leader's live results. */
+const QuizScreenFragment = () => (
+  <div data-ui className="relative" aria-hidden="true">
+    <div className="bg-white rounded-2xl border border-mist p-5 sm:p-7 md:mr-16">
+      <div className="flex justify-between text-sm text-slate-body mb-2">
+        <span>Question 3 of 10</span>
+        <span>30% Complete</span>
+      </div>
+      <div className="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden mb-6">
+        <div className="bg-brand-blue h-2.5 rounded-full w-[30%]" />
+      </div>
+      <p className="text-xl sm:text-2xl font-heading font-bold text-ink mb-3 leading-tight">
+        Who was thrown into the den of lions?
+      </p>
+      <div className="text-sm font-medium text-slate-body bg-slate-50 border border-mist inline-flex px-4 py-1.5 rounded-full mb-6">
+        Bible Passage: Daniel 6
+      </div>
+      <div className="space-y-3">
+        {['Joseph', 'Daniel', 'Jonah', 'Elijah'].map((opt, i) => {
+          const selected = i === 1;
+          return (
+            <div
+              key={opt}
+              className={`w-full p-3.5 rounded-xl border-2 flex items-center gap-4 ${
+                selected ? 'border-brand-blue bg-brand-blue/5 text-brand-blue' : 'border-mist text-ink'
+              }`}
+            >
+              <span
+                className={`w-9 h-9 rounded-full border-2 flex items-center justify-center font-heading font-semibold text-sm ${
+                  selected ? 'border-brand-blue bg-brand-blue text-white' : 'border-mist text-slate-body'
+                }`}
+              >
+                {'ABCD'[i]}
+              </span>
+              <span className={`text-base ${selected ? 'font-medium' : ''}`}>{opt}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div className="bg-white rounded-2xl border border-mist shadow-xl p-5 w-[17rem] mt-4 md:mt-0 md:absolute md:-right-2 md:-bottom-10">
+      <p className="text-sm font-semibold text-ink mb-3">Live results · Youth group</p>
+      <table className="w-full text-sm">
+        <tbody>
+          {[
+            ['Anna', '9/10'],
+            ['Samuel', '8/10'],
+            ['Grace', '8/10'],
+            ['Joel', '7/10'],
+          ].map(([name, score]) => (
+            <tr key={name} className="border-t border-mist">
+              <td className="py-2 text-ink">{name}</td>
+              <td className="py-2 text-right font-semibold text-brand-blue">{score}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
 
 const Home = () => {
   const { user } = useAuth();
+  const pageRef = useReveal();
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div ref={pageRef} className="bg-white text-ink">
       <MetaTags
         title="BibleQ - Create Interactive Bible Quizzes for Your Group"
         description="Free Bible quiz creator for churches and study groups. Create, share, and track results in real-time. No login required for participants."
         keywords="bible quiz, bible study, christian education, sunday school, bible meditation, quiz creator"
       />
 
-      {/* Hero Section */}
-      <section className="text-center py-8 md:py-16 bg-gradient-to-br from-sky-tint-1 to-sky-tint-2 rounded-3xl">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-brand-blue to-brand-violet inline-block p-3 md:p-4 rounded-2xl mb-4 md:mb-6">
-            <Church className="w-10 h-10 md:w-12 md:h-12 text-white" />
-          </div>
-          <h1 className="text-3xl md:text-5xl lg:text-6xl font-heading font-bold text-ink mb-3 md:mb-6">
-            Welcome to <span className="text-brand-violet">BibleQ</span>
-          </h1>
-          <p className="text-base md:text-xl lg:text-2xl text-slate-body mb-6 md:mb-8 leading-relaxed px-4">
-            Create Bible quizzes, track results live, and deepen Scripture understanding.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4 px-4">
-            <Button as={Link} to="/create" className="text-base md:text-lg px-6 md:px-8 py-3 md:py-4">
-              {user ? 'Create Quiz' : 'Get Started Free'}
-            </Button>
-            {user && (
-              <Button as={Link} to="/create?tab=history" variant="secondary" className="text-base md:text-lg px-6 md:px-8 py-3 md:py-4">
-                Quiz History
-              </Button>
-            )}
-            <Button as={Link} to="/games" variant="accent" className="text-base md:text-lg px-6 md:px-8 py-3 md:py-4">
-              <Gamepad2 className="w-5 h-5" />
-              <span>Games</span>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <HeroVerseSlider user={user} />
 
-      {/* Features Section */}
-      <section className="py-8 md:py-16">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-xl md:text-3xl font-heading font-bold text-center text-ink mb-3 md:mb-4 px-4">
-            Everything for Bible Study
-          </h2>
-          <p className="text-sm md:text-lg text-slate-body text-center mb-6 md:mb-12 max-w-2xl mx-auto px-4">
-            For pastors and group leaders
-          </p>
-
-          {/* Mobile Compact Grid */}
-          <div className="block md:hidden">
-            <div className="grid grid-cols-2 gap-3 px-4">
-              {FEATURES.map((feature, index) => (
-                <div
-                  key={index}
-                  className="bg-white rounded-2xl shadow-sm p-3 border border-mist hover:border-brand-blue transition-colors duration-200 text-center"
-                >
-                  <feature.icon className="w-5 h-5 text-brand-blue mx-auto mb-2" />
-                  <h3 className="font-semibold text-ink mb-1 text-sm">{feature.title}</h3>
-                  <p className="text-slate-body text-xs leading-tight">{feature.shortDesc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Desktop Grid Layout */}
-          <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 px-4">
-            {FEATURES.map((feature, index) => (
-              <div key={index} className="card rounded-2xl border border-mist text-center hover:shadow-lg transition-shadow duration-300">
-                <div className="bg-sky-tint-1 w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <feature.icon className="w-7 h-7 md:w-8 md:h-8 text-brand-blue" />
-                </div>
-                <h3 className="text-lg md:text-xl font-heading font-semibold text-ink mb-3">{feature.title}</h3>
-                <p className="text-slate-body text-sm md:text-base">
-                  {feature.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="py-8 md:py-16 bg-gray-50 rounded-2xl">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-xl md:text-3xl font-heading font-bold text-center text-ink mb-6 md:mb-12">
-            Simple 3-Step Process
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12">
-            {STEPS.map((step, index) => (
-              <div key={index} className="text-center">
-                <div className="bg-brand-blue text-white w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4 text-lg md:text-xl font-bold">
-                  {step.number}
-                </div>
-                <h3 className="text-base md:text-xl font-heading font-semibold text-ink mb-2 md:mb-3">{step.title}</h3>
-                <p className="text-slate-body text-xs md:text-base">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Use Cases */}
-      <section className="py-8 md:py-16">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-xl md:text-3xl font-heading font-bold text-center text-ink mb-6 md:mb-12 px-4">
-            For Every Ministry
-          </h2>
-
-          {/* Mobile Compact Grid */}
-          <div className="block sm:hidden">
-            <div className="grid grid-cols-2 gap-3 px-4">
-              {USE_CASES.map((useCase, index) => (
-                <div
-                  key={index}
-                  className="bg-white rounded-2xl shadow-sm p-3 border border-mist hover:border-brand-blue transition-colors duration-200 text-center"
-                >
-                  <useCase.icon className="w-5 h-5 text-brand-blue mx-auto mb-2" />
-                  <h3 className="font-semibold text-ink mb-1 text-xs">{useCase.shortTitle}</h3>
-                  <p className="text-slate-body text-xs leading-tight">{useCase.shortDesc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Desktop Grid */}
-          <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 px-4">
-            {USE_CASES.map((useCase, index) => (
-              <div key={index} className="card rounded-2xl border border-mist text-center hover:border-brand-blue transition-colors duration-300">
-                <useCase.icon className="w-7 h-7 md:w-8 md:h-8 text-brand-blue mx-auto mb-3" />
-                <h3 className="font-heading font-semibold text-ink mb-2 text-base md:text-lg">{useCase.shortTitle}</h3>
-                <p className="text-slate-body text-sm md:text-base">{useCase.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Bible Games Section */}
-      <section className="py-8 md:py-16 bg-gradient-to-br from-brand-violet/10 to-brand-blue/10 rounded-2xl mb-8 md:mb-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center mb-6 md:mb-12">
-            <div className="bg-brand-violet w-12 h-12 md:w-20 md:h-20 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
-              <Gamepad2 className="w-6 h-6 md:w-9 md:h-9 text-white" />
-            </div>
-            <h2 className="text-xl md:text-3xl font-heading font-bold text-ink mb-3 md:mb-4">
-              Bible Games
+      {/* What the group sees */}
+      <section className="py-24 md:py-36">
+        <div className="container mx-auto px-4 grid gap-14 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5">
+            <h2 className="reveal font-display text-4xl md:text-6xl leading-[1.02] tracking-[-0.01em] text-ink">
+              One link. Every phone in the room.
             </h2>
-            <p className="text-base md:text-xl text-slate-body max-w-2xl mx-auto">
-              Interactive challenges to test your Scripture knowledge
+            <p className="reveal mt-6 text-lg md:text-xl leading-relaxed text-ink" style={delay(80)}>
+              Write a multiple-choice quiz on the passage you are teaching, then share a single link.
+              Your group answers on their own phones, and you see every score as it comes in.
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-12 items-center">
-            {/* Games Description */}
-            <div className="text-center lg:text-left">
-              <h3 className="text-lg md:text-2xl font-heading font-semibold text-ink mb-3 md:mb-4">
-                Bible Challenges
-              </h3>
-              <p className="text-slate-body mb-4 md:mb-6 text-sm md:text-base">
-                Multiple choice quizzes, memorization games, and character challenges for personal or group use.
-              </p>
-              <div className="grid grid-cols-2 gap-2 mb-4 md:mb-6">
-                {[
-                  'Multiple choice',
-                  'Scripture games',
-                  'Bible characters',
-                  'Book recognition'
-                ].map((feature, index) => (
-                  <div key={index} className="flex items-center space-x-2 text-xs md:text-sm">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-slate-body">{feature}</span>
-                  </div>
-                ))}
-              </div>
-
-              <Button as={Link} to="/games" variant="accent" className="px-4 md:px-6 py-2 md:py-3 text-sm md:text-base">
-                <span>Play Games</span>
-                <Gamepad2 className="w-4 h-4" />
+            <ul className="mt-10 space-y-5">
+              {QUIZ_POINTS.map((p, i) => (
+                <li key={p.title} className="reveal text-[17px] leading-relaxed" style={delay(160 + i * 70)}>
+                  <span className="font-semibold text-ink">{p.title}.</span>{' '}
+                  <span className="text-ink/80">{p.desc}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="reveal mt-10" style={delay(460)}>
+              <Button as={Link} to="/create" size="lg" className="!shadow-none">
+                {user ? 'Create a quiz' : 'Create a free quiz'}
+                <ArrowRight className="w-4 h-4" />
               </Button>
+              {user && (
+                <Link
+                  to="/create?tab=history"
+                  className="ml-5 font-semibold text-brand-blue underline underline-offset-4 decoration-brand-blue/30 hover:decoration-brand-blue"
+                >
+                  Your quiz history
+                </Link>
+              )}
             </div>
-
-            {/* Games Preview Card */}
-            <div className="bg-white rounded-2xl shadow-lg p-4 md:p-6 border border-mist hover:shadow-xl transition-shadow duration-300">
-              <div className="aspect-video bg-gradient-to-br from-brand-blue to-brand-violet rounded-lg mb-3 flex items-center overflow-hidden">
-                <img
-                    src={bibleGamesImage}
-                    alt="Bible Games Preview"
-                    className="w-full h-full object-cover"
-                  />
-              </div>
-              <h4 className="text-base md:text-lg font-heading font-semibold text-ink mb-2 text-center">
-                Bible Games
-              </h4>
-              <p className="text-slate-body text-xs md:text-sm text-center mb-3">
-                Feedback • Tracking • Levels
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {GAME_STATS.map((stat, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center gap-1.5 bg-sky-tint-1 text-brand-blue text-xs font-medium px-2.5 py-1 rounded-full"
-                  >
-                    <stat.icon className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{stat.label}</span>
-                  </span>
-                ))}
-              </div>
+          </div>
+          <div className="reveal lg:col-span-7 lg:pl-8 md:pb-10" style={delay(120)}>
+            <div className="bg-paper-tone rounded-3xl p-5 sm:p-10">
+              <QuizScreenFragment />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Know Your Church Promo */}
-      <section className="py-8 md:py-16 px-4">
-        <div className="max-w-4xl mx-auto">
-          <KnowMyChurchPromo />
+      {/* How it works */}
+      <section className="bg-paper-tone py-24 md:py-36">
+        <div className="container mx-auto px-4">
+          <h2 className="sr-only">How it works</h2>
+          <ol className="space-y-14 md:space-y-16">
+            {STEPS.map((s, i) => (
+              <li
+                key={s.line}
+                className={`reveal ${i === 1 ? 'md:ml-[16.66%]' : ''} ${i === 2 ? 'md:ml-[33.33%]' : ''}`}
+                style={delay(i * 90)}
+              >
+                <h3
+                  className={`font-display text-[2.4rem] md:text-7xl leading-none tracking-[-0.015em] ${
+                    i === 2 ? 'text-brand-blue' : 'text-ink'
+                  }`}
+                >
+                  {s.line}
+                </h3>
+                <p className="mt-4 text-lg leading-relaxed text-ink/85 max-w-[38ch]">{s.desc}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="bg-gradient-to-r from-brand-blue to-brand-violet rounded-2xl p-4 md:p-8 lg:p-12 text-center text-white mx-4">
-        <h2 className="text-xl md:text-3xl font-heading font-bold mb-3 md:mb-4">Start Creating Bible Quizzes</h2>
-        <p className="text-base md:text-xl text-blue-100 mb-4 md:mb-8 max-w-2xl mx-auto">
-          Join leaders transforming Bible teaching with interactive quizzes.
-        </p>
-        <div className="flex flex-col sm:flex-row justify-center space-y-2 sm:space-y-0 sm:space-x-3">
-          <Button as={Link} to="/create" variant="outline-inverse" className="px-4 md:px-6 py-2 md:py-3 text-sm md:text-base">
-            Create First Quiz
-          </Button>
-          <Button as={Link} to="/games" variant="outline-inverse" className="px-4 md:px-6 py-2 md:py-3 text-sm md:text-base">
-            Explore Games
-          </Button>
+      {/* For every gathering */}
+      <section className="py-24 md:py-36">
+        <div className="container mx-auto px-4 grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="reveal font-display text-4xl md:text-6xl leading-[1.02] tracking-[-0.01em] lg:sticky lg:top-28">
+              For every gathering
+            </h2>
+          </div>
+          <ul className="lg:col-span-8 grid gap-x-12 gap-y-12 sm:grid-cols-2">
+            {MINISTRIES.map((m, i) => (
+              <li key={m.name} className="reveal" style={delay((i % 2) * 90)}>
+                <h3 className="font-display text-3xl md:text-[2.5rem] leading-tight text-ink">{m.name}</h3>
+                <p className="mt-2 text-[17px] leading-relaxed text-ink/85">{m.desc}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-        {user && (
-          <p className="text-blue-100 mt-3 text-xs md:text-sm">
-            Welcome back! Full access available.
+      </section>
+
+      {/* Bible games */}
+      <section className="bg-night text-white py-24 md:py-36">
+        <div className="container mx-auto px-4">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end mb-14 md:mb-20">
+            <h2 className="reveal lg:col-span-6 font-display text-4xl md:text-6xl leading-[1.02] tracking-[-0.01em]">
+              Six Bible games for youth night
+            </h2>
+            <div className="reveal lg:col-span-5 lg:col-start-8" style={delay(90)}>
+              <p className="text-lg leading-relaxed text-white/90">
+                Play on your own, or split the room into Team A and Team B and keep score on the big screen.
+              </p>
+              <Link
+                to="/games"
+                className="mt-5 inline-flex items-center gap-2 font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
+              >
+                Open the games <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+          <ul className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+            {GAMES.map((g, i) => (
+              <li key={g.name} className="reveal" style={delay(i * 60)}>
+                <Link
+                  to="/games"
+                  className={`${g.color} group flex flex-col justify-between h-40 md:h-56 rounded-2xl p-5 md:p-7 text-white transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night`}
+                >
+                  <g.icon className="w-8 h-8 md:w-10 md:h-10" aria-hidden="true" />
+                  <span>
+                    <span className="block text-xl md:text-3xl font-bold tracking-[-0.01em] leading-tight">{g.name}</span>
+                    <span className="block mt-1 text-sm md:text-base text-white/90">{g.desc}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Know Your Church */}
+      <KnowMyChurchPromo />
+
+      {/* Closing choice */}
+      <section className="bg-white py-24 md:py-36">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="reveal font-display text-5xl md:text-7xl leading-[1.02] tracking-[-0.015em] max-w-[16ch] mx-auto text-ink">
+            Create a quiz, or play a game?
+          </h2>
+          <div className="reveal mt-10 flex flex-col sm:flex-row items-center justify-center gap-4" style={delay(90)}>
+            <Button as={Link} to="/create" size="lg" className="min-w-[12rem] !shadow-none">
+              Create a quiz
+            </Button>
+            <span className="text-ink/70">or</span>
+            <Button as={Link} to="/games" variant="secondary" size="lg" className="min-w-[12rem] border-ink/20">
+              Play a game
+            </Button>
+          </div>
+          <p className="reveal mt-6 text-base text-ink/80" style={delay(160)}>
+            Free for leaders. Nobody answering needs an account.
           </p>
-        )}
+        </div>
       </section>
     </div>
   );

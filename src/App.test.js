@@ -38,6 +38,9 @@ jest.mock(
 
 test('renders BibleQ header and home hero content', () => {
   render(<App />);
-  expect(screen.getByText(/Welcome to/i)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /get started free/i })).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { level: 1, name: /bible quizzes your group answers from one link/i })
+  ).toBeInTheDocument();
+  expect(screen.getAllByRole('link', { name: /create a free quiz/i }).length).toBeGreaterThan(0);
+  expect(screen.getByRole('button', { name: /pause verses/i })).toBeInTheDocument();
 });
