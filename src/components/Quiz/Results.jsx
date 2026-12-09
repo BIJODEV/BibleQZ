@@ -4,6 +4,8 @@ import { Trophy, Award, ThumbsUp, Star, CheckCircle, XCircle, RotateCcw, Home, B
 import { encodeResultsForSharing } from '../../utils/quizEncoder';
 import { useToast } from '../../contexts/ToastContext';
 import Button from '../UI/Button';
+import MorphIcon from '../UI/MorphIcon';
+import { AnimatedNumber } from '../games/shared/ScoreFlight';
 
 const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
   const { toast } = useToast();
@@ -55,9 +57,9 @@ const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
     if (!resultsLink) return;
     try {
       await navigator.clipboard.writeText(resultsLink);
+      // The button confirms in place; no toast repeating it.
       setCopied(true);
-      toast.success('Results link copied to clipboard!');
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 1400);
     } catch (err) {
       toast.error('Could not copy results link.');
     }
@@ -91,16 +93,20 @@ const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Overview Card */}
       <div className="bg-white border border-mist rounded-2xl shadow-sm p-8 text-center">
-        <FeedbackIcon className={`w-16 h-16 mx-auto mb-6 ${iconColor}`} />
+        <FeedbackIcon className={`w-16 h-16 mx-auto mb-6 animate-blur-in motion-reduce:animate-none ${iconColor}`} />
         <h1 className="text-4xl font-heading font-bold text-ink mb-6">Quiz Completed!</h1>
         
-        <div className="bg-gradient-to-r from-brand-blue to-indigo-600 inline-block p-1 rounded-full mb-8 shadow-sm">
+        {/* The score is unveiled by a wipe, then counts up to its number. */}
+        <div
+          className="bg-gradient-to-r from-brand-blue to-indigo-600 inline-block p-1 rounded-full mb-8 shadow-sm animate-mask-up motion-reduce:animate-none"
+          style={{ animationDelay: '120ms' }}
+        >
           <div className="bg-white rounded-full p-8 px-12">
             <div className="text-5xl font-heading font-bold text-brand-blue mb-2">
-              {score}/{quiz.questions.length}
+              <AnimatedNumber value={score} from={0} delayUp={450} duration={700} />/{quiz.questions.length}
             </div>
             <div className="text-2xl font-heading font-semibold text-slate-body">
-              {percentage.toFixed(0)}%
+              <AnimatedNumber value={Math.round(percentage)} from={0} delayUp={450} duration={700} />%
             </div>
           </div>
         </div>
@@ -138,8 +144,8 @@ const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
               onClick={copyResultsLink}
               className="px-6 py-3"
             >
-              {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-              <span>{copied ? 'Copied Link!' : 'Copy Results Link'}</span>
+              <MorphIcon show={copied} on={<Check className="w-4 h-4" />} off={<Share2 className="w-4 h-4" />} />
+              <span aria-live="polite">{copied ? 'Link copied' : 'Copy Results Link'}</span>
             </Button>
           )}
           <Button
@@ -157,7 +163,7 @@ const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
       <div className="bg-white border border-mist rounded-2xl shadow-sm p-6 sm:p-8">
         <h3 className="text-2xl font-heading font-bold text-ink mb-8 border-b border-mist pb-4">Detailed Results</h3>
         
-        <div className="space-y-6">
+        <div className="space-y-6 stagger-in">
           {quiz.questions.map((question, index) => {
             const userAnswer = answers[index];
             const isCorrect = userAnswer === question.correctAnswer;

@@ -38,6 +38,11 @@ module.exports = {
         'in-out': 'cubic-bezier(0.65, 0, 0.35, 1)',
       },
       keyframes: {
+        // A block unveiled from the bottom up, like a card slid out of a sleeve.
+        'mask-up': {
+          from: { clipPath: 'inset(100% 0 0 0 round 9999px)', transform: 'translateY(8px)' },
+          to: { clipPath: 'inset(0 0 0 0 round 9999px)', transform: 'none' },
+        },
         // Icon changes morph through a blur instead of a hard swap.
         'blur-in': {
           from: { opacity: '0', filter: 'blur(4px)', transform: 'scale(0.7)' },
@@ -84,6 +89,7 @@ module.exports = {
         },
       },
       animation: {
+        'mask-up': 'mask-up 450ms cubic-bezier(0.65, 0, 0.35, 1) both',
         'blur-in': 'blur-in 220ms cubic-bezier(0.25, 1, 0.5, 1) both',
         settle: 'settle 400ms cubic-bezier(0.65, 0, 0.35, 1) both',
         'wipe-in': 'wipe-in 650ms cubic-bezier(0.65, 0, 0.35, 1) both',

@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { RefreshCw, X, BarChart3, BookOpen, Copy, Users, PlayCircle } from 'lucide-react';
+import { RefreshCw, X, BarChart3, BookOpen, Copy, Check, Users, PlayCircle } from 'lucide-react';
 import { getUserQuizzesWithResults, getQuizResultsFromFirestore } from '../../utils/firebaseQuiz';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import Button from '../UI/Button';
+import MorphIcon from '../UI/MorphIcon';
 
 const QuizHistory = ({ onSelectQuiz, onClose }) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [quizHistory, setQuizHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState(null);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'results'
 
@@ -268,15 +270,21 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
                     e.stopPropagation();
                     try {
                       await navigator.clipboard.writeText(quiz.shareLink);
-                      toast.success('Quiz link copied to clipboard!');
+                      setCopiedId(quiz.id);
+                      setTimeout(() => setCopiedId((id) => (id === quiz.id ? null : id)), 1400);
                     } catch (err) {
                       toast.error('Could not copy link. Please copy it manually.');
                     }
                   }}
                   className="text-xs px-3 py-1.5 h-auto flex-1 sm:flex-none justify-center text-slate-body hover:bg-sky-tint-1 hover:text-brand-blue border border-mist"
                 >
-                  <Copy className="w-3.5 h-3.5 mr-1.5" />
-                  <span>Copy Link</span>
+                  <MorphIcon
+                    className="mr-1.5"
+                    show={copiedId === quiz.id}
+                    on={<Check className="w-3.5 h-3.5 text-emerald-600" />}
+                    off={<Copy className="w-3.5 h-3.5" />}
+                  />
+                  <span aria-live="polite">{copiedId === quiz.id ? 'Copied' : 'Copy Link'}</span>
                 </Button>
               </div>
             </div>

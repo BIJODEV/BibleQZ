@@ -30,7 +30,7 @@ const Button = ({
   return (
     <Component
       {...typeProp}
-      className={`inline-flex items-center justify-center gap-2 rounded-btn font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ${variantClasses} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-btn font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ${variantClasses} ${sizeClasses} ${className}`}
       {...props}
     >
       {children}

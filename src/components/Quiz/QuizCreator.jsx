@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Copy, Check, Circle, CheckCircle2, ArrowRight } from 'lucide-react';
 import { createQuizInFirestore, saveQuizToUserHistory } from '../../utils/firebaseQuiz';
@@ -9,6 +9,11 @@ import QuestionCard from './QuestionCard';
 import QuizResultsDashboard from './QuizResultsDashboard';
 import QuizHistory from './QuizHistory';
 import { useSlidingIndicator, EXIT_MS, prefersReducedMotion } from '../UI/motion';
+import MorphIcon from '../UI/MorphIcon';
+import Reveal from '../UI/Reveal';
+
+// How long a success holds before the button settles back: long enough to feel, short enough not to wait on.
+const CONFIRM_HOLD_MS = 1400;
 
 // Question limits
 const MAX_QUESTIONS = 35;
@@ -51,6 +56,19 @@ const QuizCreator = () => {
 
   const [shareLink, setShareLink] = useState('');
   const [copied, setCopied] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const [announce, setAnnounce] = useState('');
+  const saveButtonRef = useRef(null);
+  const holdTimers = useRef({});
+  useEffect(() => {
+    const timers = holdTimers.current;
+    return () => Object.values(timers).forEach(clearTimeout);
+  }, []);
+  const hold = (name, set) => {
+    set(true);
+    clearTimeout(holdTimers.current[name]);
+    holdTimers.current[name] = setTimeout(() => set(false), CONFIRM_HOLD_MS);
+  };
   const [validationError, setValidationError] = useState('');
   const initialTab = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(
@@ -221,9 +239,12 @@ const QuizCreator = () => {
     }
 
     if (success) {
+      const firstTime = !shareLink;
       setShareLink(link);
       setQuiz(quizData);
-      toast.success('Quiz created! Share link is ready.');
+      // The button itself confirms (it turns green with a tick), and the link panel grows out of it.
+      hold('saved', setJustSaved);
+      setAnnounce(firstTime ? 'Quiz saved. Your share link is ready below.' : 'Changes saved.');
     } else {
       const msg = 'Failed to create quiz. Please try again.';
       setValidationError(msg);
@@ -236,9 +257,8 @@ const QuizCreator = () => {
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(shareLink);
-      setCopied(true);
-      toast.success('Share link copied to clipboard!');
-      setTimeout(() => setCopied(false), 2000);
+      hold('copied', setCopied);
+      setAnnounce('Share link copied.');
     } catch (err) {
       toast.error('Could not copy link. Please select and copy it manually.');
     }
@@ -434,9 +454,27 @@ const QuizCreator = () => {
                   )}
                 </div>
 
-                <button type="button" onClick={generateShareLink} disabled={creatingQuiz} className={`${primaryButton} w-full mt-6`}>
-                  {creatingQuiz ? 'Saving…' : shareLink ? 'Save changes' : 'Create the share link'}
+                <button
+                  ref={saveButtonRef}
+                  type="button"
+                  onClick={generateShareLink}
+                  disabled={creatingQuiz}
+                  className={`${primaryButton} w-full mt-6 active:scale-[0.98] transition-[background-color,transform] duration-200 ease-out ${
+                    justSaved ? '!bg-emerald-600' : ''
+                  }`}
+                >
+                  {justSaved || creatingQuiz ? (
+                    <MorphIcon
+                      show={justSaved}
+                      on={<Check className="w-5 h-5" />}
+                      off={<span className="block w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin motion-reduce:animate-none" />}
+                    />
+                  ) : null}
+                  {justSaved ? 'Saved' : creatingQuiz ? 'Saving…' : shareLink ? 'Save changes' : 'Create the share link'}
                 </button>
+                <p className="sr-only" aria-live="polite">
+                  {announce}
+                </p>
                 {!shareLink && (
                   <p className="mt-3 text-sm text-ink/75">
                     {ready ? 'Everything is in place.' : 'Anything still missing is listed above.'}
@@ -445,7 +483,7 @@ const QuizCreator = () => {
               </div>
 
               {shareLink && (
-                <div className="bg-night text-white rounded-2xl p-5 sm:p-7">
+                <Reveal getFrom={() => saveButtonRef.current} className="bg-night text-white rounded-2xl p-5 sm:p-7">
                   <label htmlFor="quiz-share-link" className="block text-base font-semibold">
                     Send this link to your group
                   </label>
@@ -461,9 +499,11 @@ const QuizCreator = () => {
                     <button
                       type="button"
                       onClick={copyToClipboard}
-                      className="min-h-[52px] inline-flex items-center justify-center gap-2 rounded-xl bg-white text-base font-semibold text-night hover:bg-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night"
+                      className={`min-h-[52px] inline-flex items-center justify-center gap-2 rounded-xl text-base font-semibold transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night ${
+                        copied ? 'bg-emerald-500 text-white' : 'bg-white text-night hover:bg-white/90'
+                      }`}
                     >
-                      {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                      <MorphIcon show={copied} on={<Check className="w-4 h-4" />} off={<Copy className="w-4 h-4" />} />
                       {copied ? 'Copied' : 'Copy link'}
                     </button>
                     <a
@@ -486,7 +526,7 @@ const QuizCreator = () => {
                     Watch the results come in
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
-                </div>
+                </Reveal>
               )}
             </aside>
           </div>
