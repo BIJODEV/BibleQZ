@@ -1,263 +1,258 @@
-import React, { useState, useEffect } from 'react';
-import { AlarmClock } from 'lucide-react';
-import { bibleBooks, bibleBooks2 } from '../../../data/games/scrambledData'
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { bibleBooks, bibleBooks2 } from '../../../data/games/scrambledData';
+import GameShell, { TEAM_STYLES } from '../shared/GameShell';
+import { SetupScreen, ResultsScreen, TimerBar, TurnChip, GuessInput, DarkButton } from '../shared/GameScreens';
+
+const ROUND_SECONDS = 75;
+const POINTS_PER_WORD = 15;
+
+const shuffle = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// Jumble the letters, making sure the result never spells the word itself.
+const scramble = (word) => {
+  let out = word;
+  for (let tries = 0; tries < 8 && out === word; tries++) out = shuffle(word.split('')).join('');
+  return out;
+};
 
 const ScrambledChapters = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentTeam }) => {
+  const [phase, setPhase] = useState('setup'); // setup | ready | playing | results
+  const [roundTeam, setRoundTeam] = useState(null); // teamA | teamB | null (solo)
+  const [words, setWords] = useState([]);
+  const [index, setIndex] = useState(0);
+  const [jumbled, setJumbled] = useState('');
+  const [input, setInput] = useState('');
+  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
+  const [solved, setSolved] = useState({ solo: 0, teamA: 0, teamB: 0 });
+  const [flash, setFlash] = useState(null); // { kind: 'right' | 'skip', word }
+  const [error, setError] = useState('');
+  const inputRef = useRef(null);
 
-  const scrambleWord = (word) => {
-    const reversed = word.split('').reverse().join('');
-    const letters = reversed.split('');
-    
-    for (let i = letters.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [letters[i], letters[j]] = [letters[j], letters[i]];
-    }
-    
-    return letters.join('');
+  const word = words[index];
+
+  const startRound = (team) => {
+    const list = shuffle(team === 'teamB' ? bibleBooks2 : bibleBooks);
+    setWords(list);
+    setIndex(0);
+    setJumbled(scramble(list[0]));
+    setInput('');
+    setFlash(null);
+    setError('');
+    setTimeLeft(ROUND_SECONDS);
+    setPhase('playing');
   };
 
-  const [currentBookIndex, setCurrentBookIndex] = useState(0);
-  const [currentBookIndex2, setCurrentBookIndex2] = useState(0);
-  const [scrambledWord, setScrambledWord] = useState('');
-  const [userInput, setUserInput] = useState('');
-  const [timeLeft, setTimeLeft] = useState(75);
-  const [gameOver, setGameOver] = useState(false);
-  const [gamePhase, setGamePhase] = useState(teamMode ? 'teamA' : 'individual'); // 'teamA', 'teamB', 'individual', 'finished'
-  const [teamAScore, setTeamAScore] = useState(0);
-  const [teamBScore, setTeamBScore] = useState(0);
-  const [individualScore, setIndividualScore] = useState(0);
-  const [wordsGuessed, setWordsGuessed] = useState(0);
-
-  // Initialize scrambled word based on current mode
-  useEffect(() => {
-    const currentBookList = gamePhase === 'teamB' ? bibleBooks2 : bibleBooks;
-    const currentIndex = gamePhase === 'teamB' ? currentBookIndex2 : currentBookIndex;
-    setScrambledWord(scrambleWord(currentBookList[currentIndex]));
-  }, [currentBookIndex, currentBookIndex2, gamePhase]);
-
-  // Timer logic
-  useEffect(() => {
-    if (timeLeft > 0 && !gameOver && gamePhase !== 'finished') {
-      const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
-      return () => clearTimeout(timer);
-    } else if (timeLeft === 0 && gamePhase !== 'finished') {
-      // Time's up - handle based on game mode
-      if (teamMode) {
-        if (gamePhase === 'teamA') {
-          setGamePhase('teamB');
-          setTimeLeft(75);
-          setUserInput('');
-        } else if (gamePhase === 'teamB') {
-          setGamePhase('finished');
-          setGameOver(true);
-        }
-      } else {
-        // Individual mode - just move to next word
-        handleSkip();
-      }
-    }
-  }, [timeLeft, gameOver, gamePhase, teamMode]);
-
-  const checkAnswer = () => {
-    const currentBookList = gamePhase === 'teamB' ? bibleBooks2 : bibleBooks;
-    const currentIndex = gamePhase === 'teamB' ? currentBookIndex2 : currentBookIndex;
-    
-    if (userInput.toUpperCase() === currentBookList[currentIndex]) {
-      // Correct answer
-      if (teamMode) {
-        if (gamePhase === 'teamA') {
-          const newScore = teamAScore + 1;
-          setTeamAScore(newScore);
-          setTeams(prev => ({ ...prev, teamA: prev.teamA + 15 }));
-          setCurrentBookIndex((currentIndex + 1) % currentBookList.length);
-        } else {
-          const newScore = teamBScore + 1;
-          setTeamBScore(newScore);
-          setTeams(prev => ({ ...prev, teamB: prev.teamB + 15 }));
-          setCurrentBookIndex2((currentIndex + 1) % currentBookList.length);
-        }
-      } else {
-        // Individual mode
-        const newScore = individualScore + 15;
-        setIndividualScore(newScore);
-        setWordsGuessed(prev => prev + 1);
-        setCurrentBookIndex((currentIndex + 1) % currentBookList.length);
-      }
-      setUserInput('');
-    }
-  };
-
-  const handleSkip = () => {
-    const currentBookList = gamePhase === 'teamB' ? bibleBooks2 : bibleBooks;
-    const currentIndex = gamePhase === 'teamB' ? currentBookIndex2 : currentBookIndex;
-    
+  const begin = () => {
+    setSolved({ solo: 0, teamA: 0, teamB: 0 });
     if (teamMode) {
-      if (gamePhase === 'teamA') {
-        setCurrentBookIndex((currentIndex + 1) % currentBookList.length);
-      } else {
-        setCurrentBookIndex2((currentIndex + 1) % currentBookList.length);
-      }
+      setRoundTeam('teamA');
+      setCurrentTeam('teamA');
+      setPhase('ready');
     } else {
-      // Individual mode - just move to next word
-      setCurrentBookIndex((currentIndex + 1) % currentBookList.length);
+      setRoundTeam(null);
+      startRound(null);
     }
-    setUserInput('');
+    window.scrollTo({ top: 0 });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    checkAnswer();
+  const nextWord = useCallback(() => {
+    const next = (index + 1) % words.length;
+    setIndex(next);
+    setJumbled(scramble(words[next]));
+    setInput('');
+    setError('');
+  }, [index, words]);
+
+  const endRound = useCallback(() => {
+    if (teamMode && roundTeam === 'teamA') {
+      setRoundTeam('teamB');
+      setCurrentTeam('teamB');
+      setPhase('ready');
+    } else {
+      setPhase('results');
+    }
+  }, [teamMode, roundTeam, setCurrentTeam]);
+
+  // The round clock.
+  useEffect(() => {
+    if (phase !== 'playing') return undefined;
+    if (timeLeft <= 0) {
+      endRound();
+      return undefined;
+    }
+    const t = setTimeout(() => setTimeLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [phase, timeLeft, endRound]);
+
+  useEffect(() => {
+    if (phase === 'playing') inputRef.current?.focus();
+  }, [phase, index]);
+
+  const check = () => {
+    if (!word) return;
+    const guess = input.trim().toUpperCase().replace(/\s+/g, '');
+    if (!guess) {
+      setError('Type the word first.');
+      return;
+    }
+    if (guess === word) {
+      const key = roundTeam || 'solo';
+      setSolved((s) => ({ ...s, [key]: s[key] + 1 }));
+      if (roundTeam) setTeams((prev) => ({ ...prev, [roundTeam]: prev[roundTeam] + POINTS_PER_WORD }));
+      setFlash({ kind: 'right', word });
+      nextWord();
+    } else {
+      setError('Not that one. Keep trying, or skip.');
+      setInput('');
+    }
   };
 
-  const resetGame = () => {
-    setCurrentBookIndex(0);
-    setCurrentBookIndex2(0);
-    setTeamAScore(0);
-    setTeamBScore(0);
-    setIndividualScore(0);
-    setWordsGuessed(0);
-    setTimeLeft(75);
-    setGameOver(false);
-    setUserInput('');
-    setGamePhase(teamMode ? 'teamA' : 'individual');
+  const skip = () => {
+    setFlash({ kind: 'skip', word });
+    nextWord();
+    inputRef.current?.focus();
   };
 
-  if (gameOver) {
+  if (phase === 'setup') {
     return (
-      <div className="bg-white rounded-2xl border border-mist shadow-sm p-4 sm:p-6 md:p-8 max-w-2xl mx-3 sm:mx-4 md:mx-auto my-2 sm:my-4">
-        <div className="text-center">
-          <AlarmClock className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 mb-4 mx-auto text-brand-blue" />
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-ink mb-4">Game Complete!</h2>
-          
-          {teamMode ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-6 mb-6">
-              <div className="bg-blue-50 p-3 sm:p-4 rounded-lg">
-                <h3 className="font-bold text-blue-800 text-sm sm:text-base">Team A</h3>
-                <p className="text-xl sm:text-2xl font-bold text-blue-600">{teamAScore} words</p>
-                <p className="text-xs sm:text-sm text-blue-600">{teamAScore * 15} points</p>
-              </div>
-              <div className="bg-red-50 p-3 sm:p-4 rounded-lg">
-                <h3 className="font-bold text-red-800 text-sm sm:text-base">Team B</h3>
-                <p className="text-xl sm:text-2xl font-bold text-red-600">{teamBScore} words</p>
-                <p className="text-xs sm:text-sm text-red-600">{teamBScore * 15} points</p>
-              </div>
-            </div>
-          ) : (
-            <div className="mb-6">
-              <div className="bg-green-50 p-4 sm:p-6 rounded-lg mb-4">
-                <h3 className="font-bold text-green-800 text-lg sm:text-xl mb-2">Your Score</h3>
-                <p className="text-2xl sm:text-3xl font-bold text-green-600">{individualScore} points</p>
-                <p className="text-sm sm:text-base text-green-700 mt-2">{wordsGuessed} words guessed correctly</p>
-              </div>
-            </div>
-          )}
-          
-          <div className="space-y-3 sm:space-y-4">
-            <button
-              onClick={resetGame}
-              className="w-full bg-green-500 hover:bg-green-600 text-white py-2.5 sm:py-3 px-4 rounded-lg font-semibold text-sm sm:text-base transition-colors"
-            >
-              Play Again
-            </button>
-            <button
-              onClick={onBack}
-              className="w-full bg-gray-500 hover:bg-gray-600 text-white py-2.5 sm:py-3 px-4 rounded-lg font-semibold text-sm sm:text-base transition-colors"
-            >
-              Back to Menu
-            </button>
-          </div>
-        </div>
+      <SetupScreen
+        title="Scrambled"
+        accent="bg-emerald-600"
+        onExit={onBack}
+        teamMode={teamMode}
+        teams={teams}
+        currentTeam={currentTeam}
+        intro={
+          teamMode
+            ? `Each team gets ${ROUND_SECONDS} seconds to unscramble as many Bible books and names as it can. Team A goes first.`
+            : `You have ${ROUND_SECONDS} seconds to unscramble as many Bible books and names as you can.`
+        }
+        rules={[
+          'Type the word and press Enter.',
+          `Each one you solve scores ${POINTS_PER_WORD} points.`,
+          'Stuck? Skip it and the answer is shown.',
+        ]}
+        startLabel={teamMode ? 'Start with Team A' : 'Start the clock'}
+        onStart={begin}
+      />
+    );
+  }
+
+  if (phase === 'results') {
+    return (
+      <ResultsScreen
+        gameName="Scrambled"
+        detail={teamMode ? `Team A solved ${solved.teamA}, Team B solved ${solved.teamB}` : null}
+        photo="matthew-24"
+        teamMode={teamMode}
+        teams={teams}
+        soloHeadline={`${solved.solo} solved`}
+        soloLine={`${solved.solo * POINTS_PER_WORD} points in ${ROUND_SECONDS} seconds.`}
+        onPlayAgain={begin}
+        onExit={onBack}
+      />
+    );
+  }
+
+  const shell = (children, progress) => (
+    <GameShell
+      title="Scrambled"
+      accent="bg-emerald-600"
+      onExit={onBack}
+      score={solved.solo * POINTS_PER_WORD}
+      teamMode={teamMode}
+      teams={teams}
+      currentTeam={currentTeam}
+      progress={progress}
+    >
+      <div className="container mx-auto px-4 py-10 md:py-16 w-full">{children}</div>
+    </GameShell>
+  );
+
+  // Hand the screen to the next team before their clock starts.
+  if (phase === 'ready') {
+    const t = TEAM_STYLES[roundTeam];
+    return shell(
+      <div className="max-w-3xl">
+        {roundTeam === 'teamB' && (
+          <p className="text-lg text-white/85 mb-4">
+            Time. Team A solved {solved.teamA} {solved.teamA === 1 ? 'word' : 'words'}.
+          </p>
+        )}
+        <h1 className="font-display text-6xl md:text-8xl leading-none tracking-[-0.02em]">{t.name}, get ready</h1>
+        <p className="mt-6 text-xl text-white/90 max-w-[44ch]">
+          {ROUND_SECONDS} seconds to unscramble as many as you can. The clock starts when you press Start.
+        </p>
+        <DarkButton className="mt-10" onClick={() => startRound(roundTeam)} autoFocus>
+          Start {t.name}’s round
+        </DarkButton>
       </div>
     );
   }
 
-  return (
-    <div className="bg-white rounded-2xl border border-mist shadow-sm p-4 sm:p-6 max-w-2xl mx-3 sm:mx-4 md:mx-auto my-2 sm:my-4">
-      <div className="flex justify-between items-start sm:items-center mb-4 sm:mb-6">
-        <button
-          onClick={onBack}
-          className="bg-white border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-gray-700 rounded-xl font-semibold transition-all shadow-sm hover:shadow-md w-11 h-11 flex items-center justify-center"
-         >
-        <span className="text-xl">←</span>
-        </button>
-        <div className="text-right">
-          <div className="text-xl sm:text-2xl font-bold text-red-500">{timeLeft}s</div>
-          <div className={`text-xs sm:text-sm font-semibold ${
-            teamMode 
-              ? (gamePhase === 'teamA' ? 'text-blue-600' : 'text-red-600')
-              : 'text-green-600'
-          }`}>
-            {teamMode 
-              ? (gamePhase === 'teamA' ? "Team A's Turn" : "Team B's Turn")
-              : "Your Turn"
-            }
-          </div>
-        </div>
+  return shell(
+    <div className="max-w-4xl">
+      <div className="flex flex-wrap items-center gap-3 mb-6">
+        <TurnChip team={roundTeam} />
+        <span className="text-base text-white/80">
+          Solved this round: <span className="font-semibold text-white tabular-nums">{solved[roundTeam || 'solo']}</span>
+        </span>
       </div>
 
-      <div className="text-center mb-6 sm:mb-8">
-        <h2 className="text-lg sm:text-xl md:text-2xl font-heading font-bold text-ink mb-4">
-          Unscramble the Text!
-        </h2>
-        
-        {/* Score Display */}
-        {teamMode ? (
-          <div className="flex justify-center gap-4 sm:gap-6 md:gap-8 mb-4 sm:mb-6">
-            <div className={`px-3 sm:px-4 py-2 rounded-lg ${gamePhase === 'teamA' ? 'bg-blue-500 text-white' : 'bg-blue-100'} text-sm sm:text-base`}>
-              <div className="font-bold">Team A</div>
-              <div>{teamAScore} words</div>
-            </div>
-            <div className={`px-3 sm:px-4 py-2 rounded-lg ${gamePhase === 'teamB' ? 'bg-red-500 text-white' : 'bg-red-100'} text-sm sm:text-base`}>
-              <div className="font-bold">Team B</div>
-              <div>{teamBScore} words</div>
-            </div>
-          </div>
-        ) : (
-          <div className="mb-4 sm:mb-6">
-            <div className="bg-green-100 px-4 sm:px-6 py-2 rounded-lg inline-block">
-              <div className="font-bold text-green-800 text-sm sm:text-base">Your Score</div>
-              <div className="text-lg sm:text-xl font-bold text-green-600">{individualScore} points</div>
-              <div className="text-xs text-green-700">{wordsGuessed} words guessed</div>
-            </div>
-          </div>
-        )}
+      <TimerBar seconds={timeLeft} total={ROUND_SECONDS} />
 
-        <div className="text-2xl sm:text-3xl md:text-4xl font-mono font-bold text-blue-600 tracking-wider mb-4 sm:mb-6 px-2">
-          {scrambledWord}
-        </div>
-        
-        <form onSubmit={handleSubmit} className="max-w-md mx-auto px-2 sm:px-0">
-          <input
-            type="text"
-            value={userInput}
-            onChange={(e) => setUserInput(e.target.value)}
-            placeholder="Type the word..."
-            className="w-full p-3 sm:p-4 border-2 border-gray-200 rounded-lg text-center text-lg sm:text-xl font-semibold focus:border-blue-500 focus:outline-none mb-3"
-            autoFocus
-          />
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2.5 sm:py-3 px-4 rounded-lg font-semibold text-sm sm:text-base transition-colors"
-            >
-              Check Answer
-            </button>
-            <button
-              type="button"
-              onClick={handleSkip}
-              className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2.5 sm:py-3 px-4 rounded-lg font-semibold text-sm sm:text-base transition-colors"
-            >
+      <h1 className="sr-only">Unscramble the word</h1>
+      <div className="mt-10 flex flex-wrap gap-2 md:gap-3" aria-label={`Jumbled letters: ${jumbled.split('').join(' ')}`}>
+        {jumbled.split('').map((ch, i) => (
+          <span
+            key={`${index}-${i}`}
+            aria-hidden="true"
+            className="w-11 h-14 md:w-16 md:h-20 flex items-center justify-center rounded-xl bg-emerald-600 text-3xl md:text-5xl font-bold"
+          >
+            {ch}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-10 max-w-2xl">
+        <GuessInput
+          ref={inputRef}
+          value={input}
+          onChange={(v) => {
+            setError('');
+            setInput(v);
+          }}
+          onSubmit={check}
+          label="Your answer"
+          placeholder="Type the word"
+          autoCapitalize="characters"
+          error={error}
+        >
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <DarkButton variant="secondary" onClick={skip}>
               Skip
-            </button>
+            </DarkButton>
+            <p className="text-lg text-white/85" aria-live="polite">
+              {flash?.kind === 'right' && (
+                <>
+                  <span className="font-semibold text-emerald-300">{flash.word}</span> is right. +{POINTS_PER_WORD}
+                </>
+              )}
+              {flash?.kind === 'skip' && (
+                <>
+                  Skipped. It was <span className="font-semibold text-white">{flash.word}</span>.
+                </>
+              )}
+            </p>
           </div>
-        </form>
-      </div>
-
-      <div className="text-center text-xs sm:text-sm text-gray-500 px-2">
-        {teamMode 
-          ? (gamePhase === 'teamA' ? "Team A: 60 seconds to unscramble!" : "Team B: 60 seconds to unscramble!")
-          : "60 seconds per word - skip if you get stuck!"
-        }
+        </GuessInput>
       </div>
     </div>
   );

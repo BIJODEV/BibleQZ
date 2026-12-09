@@ -34,8 +34,8 @@ export const bibleTimelineEvents = {
     { id: 29, event: "Daniel in the Lions' Den", reference: "Daniel 6", approximateDate: "580 BC", category: "Exile" },
     { id: 30, event: "Return from Babylonian Exile", reference: "Ezra 1", approximateDate: "538 BC", category: "Restoration" },
     { id: 31, event: "Rebuilding of the Temple Completed", reference: "Ezra 6", approximateDate: "516 BC", category: "Restoration" },
-    { id: 32, event: "Nehemiah Rebuilds Jerusalem’s Walls", reference: "Nehemiah 2–6", approximateDate: "445 BC", category: "Restoration" },
-    { id: 33, event: "Esther Saves the Jews", reference: "Esther 4–8", approximateDate: "475 BC", category: "Exile" },
+    { id: 33, event: "Nehemiah Rebuilds Jerusalem’s Walls", reference: "Nehemiah 2–6", approximateDate: "445 BC", category: "Restoration" },
+    { id: 32, event: "Esther Saves the Jews", reference: "Esther 4–8", approximateDate: "475 BC", category: "Exile" },
 
     // --- Life of Jesus ---
     { id: 34, event: "Birth of John the Baptist", reference: "Luke 1", approximateDate: "5 BC", category: "New Testament" },
@@ -106,8 +106,8 @@ malayalam: [
     { id: 29, event: "ദാനീയേൽ സിംഹങ്ങളുടെ ഗുഹയിൽ", reference: "Daniel 6", approximateDate: "580 BC", category: "Exile" },
     { id: 30, event: "ബാബേലിൽ നിന്നുള്ള തിരിച്ചുവരവ്", reference: "Ezra 1", approximateDate: "538 BC", category: "Restoration" },
     { id: 31, event: "ദൈവാലയത്തിന്റെ പുനർനിർമാണം പൂർത്തിയാകുന്നു", reference: "Ezra 6", approximateDate: "516 BC", category: "Restoration" },
-    { id: 32, event: "നെഹെമ്യാവ് യെരൂശലേമിന്റെ മതിൽ പണിയുന്നു", reference: "Nehemiah 2–6", approximateDate: "445 BC", category: "Restoration" },
-    { id: 33, event: "എസ്ഥേർ യെഹൂദരെ രക്ഷിക്കുന്നു", reference: "Esther 4–8", approximateDate: "475 BC", category: "Exile" },
+    { id: 33, event: "നെഹെമ്യാവ് യെരൂശലേമിന്റെ മതിൽ പണിയുന്നു", reference: "Nehemiah 2–6", approximateDate: "445 BC", category: "Restoration" },
+    { id: 32, event: "എസ്ഥേർ യെഹൂദരെ രക്ഷിക്കുന്നു", reference: "Esther 4–8", approximateDate: "475 BC", category: "Exile" },
 
     // --- യേശുവിന്റെ ജീവിതം ---
     { id: 34, event: "യോഹന്നാൻ സ്നാപകൻ ജനിക്കുന്നു", reference: "Luke 1", approximateDate: "5 BC", category: "New Testament" },
