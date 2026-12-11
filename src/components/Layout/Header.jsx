@@ -88,7 +88,7 @@ const Header = () => {
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
-    `block animate-rise-in motion-reduce:animate-none rounded-btn py-3 font-display text-3xl leading-tight ${focus} ${
+    `block animate-rise-in motion-reduce:animate-none rounded-btn py-2 font-display text-2xl leading-tight ${focus} ${
       isActive ? tone.active : tone.link
     }`;
 
@@ -99,8 +99,8 @@ const Header = () => {
       className={`sticky top-0 z-40 transition-colors duration-200 ease-out ${solid ? tone.solid : tone.top}`}
     >
       <div className="container mx-auto px-4">
-        <div className="flex h-[4.5rem] items-center justify-between gap-6">
-          <Link to="/" className={`rounded-btn font-display text-[2rem] font-semibold leading-none ${focus}`}>
+        <div className="flex h-14 md:h-[4.5rem] items-center justify-between gap-6">
+          <Link to="/" className={`rounded-btn font-display text-2xl md:text-[2rem] font-semibold leading-none ${focus}`}>
             BibleQ
           </Link>
 
@@ -162,7 +162,7 @@ const Header = () => {
               key={isMenuOpen ? 'close' : 'open'}
               className={`block ${toggled ? 'animate-pop-in motion-reduce:animate-none' : ''}`}
             >
-              {isMenuOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </span>
           </button>
         </div>
@@ -172,7 +172,7 @@ const Header = () => {
           <nav
             id="mobile-navigation"
             aria-label="Mobile navigation"
-            className={`md:hidden absolute inset-x-0 top-full px-4 pb-8 pt-2 origin-top motion-reduce:animate-none ${tone.solid} ${
+            className={`md:hidden absolute inset-x-0 top-full px-4 pb-6 pt-2 origin-top motion-reduce:animate-none ${tone.solid} ${
               menu.leaving ? 'animate-shrink-out pointer-events-none' : 'animate-drop-in'
             }`}
           >
@@ -194,10 +194,10 @@ const Header = () => {
               rel="noopener noreferrer"
               style={stagger(3, 40)}
               onClick={() => setIsMenuOpen(false)}
-              className={`flex items-center gap-1.5 animate-rise-in motion-reduce:animate-none rounded-btn py-3 text-lg font-medium ${tone.quiet} ${focus}`}
+              className={`flex items-center gap-2 animate-rise-in motion-reduce:animate-none rounded-btn py-3 text-base font-medium ${tone.quiet} ${focus}`}
             >
               Know Your Church
-              <ArrowUpRight className="w-5 h-5" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
 

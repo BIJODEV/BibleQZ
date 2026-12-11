@@ -29,17 +29,20 @@ const createEmptyQuestion = () => ({
   id: Date.now() + Math.random(),
   question: '',
   options: ['', '', '', ''],
-  correctAnswer: 0,
+  correctAnswer: null, // the author must choose; never default to A
   explanation: '',
   numberOfOptions: 4,
 });
 
 const isQuestionComplete = (q) =>
-  q.question.trim() !== '' && q.options.slice(0, q.numberOfOptions).every((o) => o.trim() !== '');
+  q.question.trim() !== '' &&
+  q.correctAnswer !== null &&
+  q.correctAnswer !== undefined &&
+  q.options.slice(0, q.numberOfOptions).every((o) => o.trim() !== '');
 
 const primaryButton =
-  'min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-lg font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-60';
-const panel = 'bg-white rounded-2xl p-5 sm:p-7';
+  'min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-base font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-60';
+const panel = 'bg-white rounded-2xl p-4 sm:p-6';
 const fieldLabel = 'block text-base font-semibold text-ink mb-2';
 
 const QuizCreator = () => {
@@ -59,6 +62,7 @@ const QuizCreator = () => {
   const [justSaved, setJustSaved] = useState(false);
   const [announce, setAnnounce] = useState('');
   const saveButtonRef = useRef(null);
+  const barButtonRef = useRef(null);
   const holdTimers = useRef({});
   useEffect(() => {
     const timers = holdTimers.current;
@@ -165,7 +169,7 @@ const QuizCreator = () => {
           newNumberOfOptions > currentOptions.length
             ? [...currentOptions, ...Array(newNumberOfOptions - currentOptions.length).fill('')]
             : currentOptions.slice(0, newNumberOfOptions);
-        const newCorrectAnswer = q.correctAnswer >= newNumberOfOptions ? newNumberOfOptions - 1 : q.correctAnswer;
+        const newCorrectAnswer = q.correctAnswer !== null && q.correctAnswer >= newNumberOfOptions ? null : q.correctAnswer;
         return { ...q, numberOfOptions: newNumberOfOptions, options: newOptions, correctAnswer: newCorrectAnswer };
       }),
     }));
@@ -186,6 +190,9 @@ const QuizCreator = () => {
       if (!q.question.trim()) return fail(`Please enter the question text for Question ${i + 1}.`);
       for (let j = 0; j < q.numberOfOptions; j++) {
         if (!q.options[j].trim()) return fail(`Please fill in all ${q.numberOfOptions} options for Question ${i + 1}.`);
+      }
+      if (q.correctAnswer === null || q.correctAnswer === undefined) {
+        return fail(`Choose the right answer for Question ${i + 1}.`);
       }
     }
 
@@ -271,26 +278,47 @@ const QuizCreator = () => {
     { done: quiz.passage.trim() !== '', label: 'The Bible passage' },
     {
       done: completeCount === count,
-      label: count === 1 ? 'The question and its options' : `All ${count} questions and their options`,
+      label: count === 1 ? 'The question, options and right answer' : `All ${count} questions, with the right answers`,
       note: completeCount === count ? null : `${completeCount} of ${count} done`,
     },
   ];
   const ready = checklist.every((c) => c.done);
 
+  const renderSaveButton = (ref) => (
+    <button
+      ref={ref}
+      type="button"
+      onClick={generateShareLink}
+      disabled={creatingQuiz}
+      className={`${primaryButton} w-full active:scale-[0.98] transition-[background-color,transform] duration-200 ease-out ${
+        justSaved ? '!bg-emerald-600' : ''
+      }`}
+    >
+      {justSaved || creatingQuiz ? (
+        <MorphIcon
+          show={justSaved}
+          on={<Check className="w-5 h-5" />}
+          off={<span className="block w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin motion-reduce:animate-none" />}
+        />
+      ) : null}
+      {justSaved ? 'Saved' : creatingQuiz ? 'Saving…' : shareLink ? 'Save changes' : 'Create the share link'}
+    </button>
+  );
+
   return (
     <div className="bg-paper-tone text-ink">
       {/* Title band, with the workspace tabs dropping onto the paper below */}
       <section className="bg-night text-white">
-        <div className="container mx-auto px-4 pt-12 md:pt-16">
-          <h1 className="font-display text-5xl md:text-7xl leading-[1] tracking-[-0.02em]">Create a quiz</h1>
-          <p className="mt-4 text-lg md:text-xl leading-relaxed text-white/90 max-w-[52ch]">
+        <div className="container mx-auto px-4 pt-8 md:pt-16">
+          <h1 className="font-display text-4xl md:text-7xl leading-[1] tracking-[-0.02em]">Create a quiz</h1>
+          <p className="mt-2 md:mt-4 text-base md:text-xl leading-relaxed text-white/90 max-w-[52ch]">
             Write the questions, share one link with your group, and watch the answers arrive.
           </p>
           <div
             ref={tabs.containerRef}
             role="tablist"
             aria-label="Quiz creator workspace"
-            className="relative isolate mt-10 flex gap-1 overflow-x-auto"
+            className="relative isolate mt-6 md:mt-10 flex gap-1 overflow-x-auto"
           >
             <span aria-hidden="true" className="rounded-t-2xl bg-paper-tone" style={tabs.indicatorStyle} />
             {TABS.map((t) => {
@@ -303,7 +331,7 @@ const QuizCreator = () => {
                   aria-selected={on}
                   data-seg={t.id}
                   onClick={() => switchTab(t.id)}
-                  className={`relative z-[1] min-h-[52px] whitespace-nowrap rounded-t-2xl px-5 md:px-6 text-base font-semibold transition-[color,background-color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue ${
+                  className={`relative z-[1] min-h-[48px] whitespace-nowrap rounded-t-2xl px-4 md:px-6 text-base font-semibold transition-[color,background-color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue ${
                     on ? `text-ink ${tabs.ready ? '' : 'bg-paper-tone'}` : 'text-white/80 hover:text-white hover:bg-white/10'
                   }`}
                 >
@@ -315,15 +343,15 @@ const QuizCreator = () => {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-10 md:py-14">
+      <div className={`container mx-auto px-4 py-6 md:py-14 ${activeTab === 'create' ? 'pb-28 lg:pb-14' : ''}`}>
         {activeTab === 'create' && (
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="grid gap-6 lg:gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-8 space-y-6">
               <section className={panel} aria-labelledby="quiz-about">
-                <h2 id="quiz-about" className="text-2xl font-semibold tracking-[-0.01em]">
+                <h2 id="quiz-about" className="text-xl md:text-2xl font-semibold tracking-[-0.01em]">
                   About the quiz
                 </h2>
-                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <div>
                     <label htmlFor="quiz-title" className={fieldLabel}>
                       Title
@@ -375,9 +403,9 @@ const QuizCreator = () => {
                 </div>
               </section>
 
-              <section aria-labelledby="quiz-questions" className="pt-4">
+              <section aria-labelledby="quiz-questions" className="pt-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h2 id="quiz-questions" className="text-2xl font-semibold tracking-[-0.01em]">
+                  <h2 id="quiz-questions" className="text-xl md:text-2xl font-semibold tracking-[-0.01em]">
                     Questions
                   </h2>
                   <p
@@ -390,7 +418,7 @@ const QuizCreator = () => {
                   </p>
                 </div>
 
-                <div className="mt-5 space-y-5">
+                <div className="mt-4 space-y-4">
                   {quiz.questions.map((question, index) => (
                     <QuestionCard
                       key={question.id}
@@ -416,7 +444,7 @@ const QuizCreator = () => {
                   type="button"
                   onClick={addQuestion}
                   disabled={count >= MAX_QUESTIONS}
-                  className="mt-5 w-full min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-sky-tint-1 text-lg font-semibold text-brand-blue hover:bg-brand-blue hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:bg-ink/5 disabled:text-ink/50 disabled:cursor-not-allowed"
+                  className="mt-4 w-full min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl bg-sky-tint-1 text-lg font-semibold text-brand-blue hover:bg-brand-blue hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:bg-ink/5 disabled:text-ink/50 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-5 h-5" aria-hidden="true" />
                   {count >= MAX_QUESTIONS ? 'No more questions can be added' : 'Add a question'}
@@ -427,7 +455,7 @@ const QuizCreator = () => {
             {/* Ready to share */}
             <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4" aria-labelledby="quiz-share">
               <div className={panel}>
-                <h2 id="quiz-share" className="text-2xl font-semibold tracking-[-0.01em]">
+                <h2 id="quiz-share" className="text-xl md:text-2xl font-semibold tracking-[-0.01em]">
                   {shareLink ? 'Your quiz is live' : 'Ready to share?'}
                 </h2>
                 <ul className="mt-5 space-y-3">
@@ -448,42 +476,25 @@ const QuizCreator = () => {
 
                 <div aria-live="assertive">
                   {validationError && (
-                    <p role="alert" className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-base text-rose-800">
+                    <p role="alert" className="hidden lg:block mt-4 rounded-xl bg-rose-50 px-4 py-3 text-base text-rose-800">
                       {validationError}
                     </p>
                   )}
                 </div>
 
-                <button
-                  ref={saveButtonRef}
-                  type="button"
-                  onClick={generateShareLink}
-                  disabled={creatingQuiz}
-                  className={`${primaryButton} w-full mt-6 active:scale-[0.98] transition-[background-color,transform] duration-200 ease-out ${
-                    justSaved ? '!bg-emerald-600' : ''
-                  }`}
-                >
-                  {justSaved || creatingQuiz ? (
-                    <MorphIcon
-                      show={justSaved}
-                      on={<Check className="w-5 h-5" />}
-                      off={<span className="block w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin motion-reduce:animate-none" />}
-                    />
-                  ) : null}
-                  {justSaved ? 'Saved' : creatingQuiz ? 'Saving…' : shareLink ? 'Save changes' : 'Create the share link'}
-                </button>
+                <div className="hidden lg:block mt-6">{renderSaveButton(saveButtonRef)}</div>
                 <p className="sr-only" aria-live="polite">
                   {announce}
                 </p>
                 {!shareLink && (
-                  <p className="mt-3 text-sm text-ink/75">
+                  <p className="hidden lg:block mt-3 text-sm text-ink/75">
                     {ready ? 'Everything is in place.' : 'Anything still missing is listed above.'}
                   </p>
                 )}
               </div>
 
               {shareLink && (
-                <Reveal getFrom={() => saveButtonRef.current} className="bg-night text-white rounded-2xl p-5 sm:p-7">
+                <Reveal getFrom={() => (saveButtonRef.current?.offsetParent ? saveButtonRef.current : barButtonRef.current)} className="bg-night text-white rounded-2xl p-4 sm:p-6">
                   <label htmlFor="quiz-share-link" className="block text-base font-semibold">
                     Send this link to your group
                   </label>
@@ -529,6 +540,24 @@ const QuizCreator = () => {
                 </Reveal>
               )}
             </aside>
+          </div>
+        )}
+
+        {activeTab === 'create' && (
+          <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.2),0_-1px_2px_rgb(0_0_0/0.08)]">
+            <div aria-live="assertive">
+              {validationError && (
+                <p role="alert" className="mb-2 rounded-xl bg-rose-50 px-4 py-2 text-sm text-rose-800">
+                  {validationError}
+                </p>
+              )}
+            </div>
+            {!shareLink && (
+              <p className="mb-2 text-sm text-ink/75">
+                {ready ? 'Everything is in place.' : `Still to do: ${checklist.find((c) => !c.done).label.toLowerCase()}`}
+              </p>
+            )}
+            {renderSaveButton(barButtonRef)}
           </div>
         )}
 

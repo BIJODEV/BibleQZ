@@ -22,9 +22,9 @@ const QuestionCard = ({
   const countLabelId = `question-options-count-${question.id}`;
 
   return (
-    <section className={`bg-white rounded-2xl p-5 sm:p-7 ${motionClass}`} aria-labelledby={`question-heading-${question.id}`}>
+    <section className={`bg-white rounded-2xl p-4 sm:p-6 ${motionClass}`} aria-labelledby={`question-heading-${question.id}`}>
       <div className="flex items-center justify-between gap-3">
-        <h3 id={`question-heading-${question.id}`} className="text-xl font-semibold">
+        <h3 id={`question-heading-${question.id}`} className="text-lg font-semibold">
           Question {index + 1}
         </h3>
         {totalQuestions > 1 && (
@@ -40,7 +40,7 @@ const QuestionCard = ({
         )}
       </div>
 
-      <div className="mt-5">
+      <div className="mt-4">
         <label htmlFor={questionTextId} className="block text-base font-semibold text-ink mb-2">
           Question
         </label>
@@ -56,11 +56,11 @@ const QuestionCard = ({
         />
       </div>
 
-      <fieldset className="mt-6">
+      <fieldset className="mt-4">
         <legend className="sr-only">Options for question {index + 1}, with the right one marked</legend>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-base font-semibold text-ink" aria-hidden="true">
-            Options, with the right one marked
+            Options
           </p>
           <div className="flex items-center gap-2">
             <span id={countLabelId} className="text-sm text-ink/75">
@@ -91,7 +91,7 @@ const QuestionCard = ({
           </div>
         </div>
 
-        <div className="mt-4 space-y-2.5 stagger-in">
+        <div className="mt-4 space-y-2 stagger-in">
           {question.options.slice(0, activeCount).map((option, optionIndex) => {
             const letter = LETTERS[optionIndex];
             const optionInputId = `question-${question.id}-option-${optionIndex}`;
@@ -99,28 +99,13 @@ const QuestionCard = ({
             return (
               <div
                 key={optionIndex}
-                className={`flex items-center gap-3 rounded-xl p-2 pl-3 transition-colors duration-200 ${
+                className={`flex items-center gap-2 rounded-xl py-1 pl-3 pr-1 transition-colors duration-200 ${
                   isCorrect ? 'bg-emerald-50' : 'bg-paper-tone'
                 }`}
               >
-                <label className="relative flex-shrink-0 cursor-pointer" title="Mark as the right answer">
-                  <input
-                    type="radio"
-                    name={`correct-${question.id}`}
-                    checked={isCorrect}
-                    onChange={() => onUpdate({ correctAnswer: optionIndex })}
-                    className="peer sr-only"
-                  />
-                  <span className="sr-only">Mark option {letter} as correct answer</span>
-                  <span
-                    aria-hidden="true"
-                    className={`w-10 h-10 rounded-full flex items-center justify-center text-base font-bold transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand-blue peer-focus-visible:ring-offset-2 ${
-                      isCorrect ? 'bg-emerald-600 text-white' : 'bg-white text-ink/70 hover:text-ink'
-                    }`}
-                  >
-                    {isCorrect ? <Check className="w-5 h-5 animate-pop-in" /> : letter}
-                  </span>
-                </label>
+                <span aria-hidden="true" className="w-4 flex-shrink-0 text-base font-bold text-ink/70">
+                  {letter}
+                </span>
                 <label htmlFor={optionInputId} className="sr-only">
                   Option {letter}
                 </label>
@@ -132,19 +117,43 @@ const QuestionCard = ({
                   className="min-h-[48px] !text-base"
                   placeholder={`Option ${letter}`}
                 />
-                {isCorrect && (
-                  <span className="hidden sm:block flex-shrink-0 pr-2 text-sm font-semibold text-emerald-700">Right answer</span>
-                )}
+                {/* One clear control for the right answer: an empty ring until chosen, then a green tick. */}
+                <label className="relative flex-shrink-0 cursor-pointer" title="Mark as the right answer">
+                  <input
+                    type="radio"
+                    name={`correct-${question.id}`}
+                    checked={isCorrect}
+                    onChange={() => onUpdate({ correctAnswer: optionIndex })}
+                    className="peer sr-only"
+                  />
+                  <span className="sr-only">Mark option {letter} as the right answer</span>
+                  <span
+                    aria-hidden="true"
+                    className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand-blue peer-focus-visible:ring-offset-2 ${
+                      isCorrect ? 'bg-emerald-600 text-white' : 'text-ink/40 hover:text-ink/70'
+                    }`}
+                  >
+                    {isCorrect ? (
+                      <Check className="w-5 h-5 animate-pop-in" />
+                    ) : (
+                      <span className="block w-6 h-6 rounded-full border-2 border-current" />
+                    )}
+                  </span>
+                </label>
               </div>
             );
           })}
         </div>
-        <p className="mt-3 text-sm text-ink/75">Tap a letter to mark that option as the right answer.</p>
+        <p className="mt-3 text-sm text-ink/75" aria-live="polite">
+          {question.correctAnswer === null || question.correctAnswer === undefined
+            ? 'Tap the circle beside the right answer.'
+            : `Right answer: ${LETTERS[question.correctAnswer]}`}
+        </p>
       </fieldset>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <label htmlFor={explanationId} className="block text-base font-semibold text-ink mb-2">
-          Explanation <span className="font-normal text-ink/70">(optional, shown after answering)</span>
+          Explanation <span className="font-normal text-ink/70">(optional)</span>
         </label>
         <Input
           as="textarea"

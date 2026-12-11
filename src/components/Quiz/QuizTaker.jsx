@@ -186,30 +186,31 @@ const QuizTaker = () => {
   if (!quizStarted) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white border border-mist rounded-2xl shadow-sm p-6 sm:p-8 text-center">
-          <div className="bg-brand-blue/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-            <BookOpen className="w-10 h-10 text-brand-blue" />
-          </div>
-          
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-ink mb-6">
-            {quiz.title}
-          </h1>
-          
-          <div className="bg-slate-50 border border-mist rounded-2xl p-6 mb-8 text-left">
-            <h2 className="font-heading font-semibold text-ink mb-3">Quiz Details:</h2>
-            <div className="space-y-2 text-slate-body">
-              <p><strong className="text-ink font-medium">Bible Passage:</strong> {quiz.passage}</p>
-              {quiz.description && (
-                <p><strong className="text-ink font-medium">Description:</strong> {quiz.description}</p>
-              )}
-              <p><strong className="text-ink font-medium">Questions:</strong> {quiz.questions.length}</p>
-            </div>
-          </div>
+        <div className="bg-white rounded-2xl p-4 sm:p-8">
+          <BookOpen className="w-6 h-6 text-brand-blue" aria-hidden="true" />
+          <h1 className="mt-3 text-2xl sm:text-3xl font-heading font-bold text-ink leading-tight">{quiz.title}</h1>
 
-          <form onSubmit={startQuiz} className="space-y-6">
-            <div className="text-left">
-              <label htmlFor="participant-name" className="block text-sm font-medium text-ink mb-2">
-                Enter Your Name *
+          <dl className="mt-4 space-y-3 text-base text-slate-body">
+            <div>
+              <dt className="text-sm text-slate-body">Bible passage</dt>
+              <dd className="text-ink">{quiz.passage}</dd>
+            </div>
+            {quiz.description && (
+              <div>
+                <dt className="text-sm text-slate-body">About this quiz</dt>
+                <dd className="text-ink">{quiz.description}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-sm text-slate-body">Questions</dt>
+              <dd className="text-ink">{quiz.questions.length}</dd>
+            </div>
+          </dl>
+
+          <form onSubmit={startQuiz} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="participant-name" className="block text-base font-semibold text-ink mb-2">
+                Your name
               </label>
               <Input
                 id="participant-name"
@@ -220,25 +221,21 @@ const QuizTaker = () => {
                   setNameError('');
                   setUserName(e.target.value);
                 }}
-                className="p-4 text-base sm:text-lg"
+                className="min-h-[48px] !text-base"
                 placeholder="Your full name"
                 required
               />
               {nameError && (
-                <p role="alert" className="text-xs text-red-600 mt-1.5 font-medium">
+                <p role="alert" className="text-sm text-red-700 mt-2 font-medium">
                   {nameError}
                 </p>
               )}
             </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={!userName.trim()}
-              className="w-full py-4 text-lg"
-            >
-              Start Quiz
+            <Button type="submit" variant="primary" disabled={!userName.trim()} className="w-full min-h-[48px] text-base">
+              Start the quiz
             </Button>
+            {!userName.trim() && <p className="text-sm text-slate-body">Enter your name to begin.</p>}
           </form>
         </div>
       </div>
@@ -264,46 +261,43 @@ const QuizTaker = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex justify-between text-sm text-slate-body font-medium mb-2">
-          <span>Question {currentQuestion + 1} of {quiz.questions.length}</span>
-          <span>{Math.round(progress)}% Complete</span>
-        </div>
+      {/* Progress: a thin bar, one quiet line */}
+      <div className="mb-4">
+        <p className="text-sm text-slate-body mb-2">
+          Question {currentQuestion + 1} of {quiz.questions.length}
+        </p>
         <div
           role="progressbar"
           aria-label="Quiz progress"
           aria-valuenow={Math.round(progress)}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="w-full bg-slate-200 rounded-full h-3 overflow-hidden"
+          className="w-full bg-slate-200 rounded-full h-1 overflow-hidden"
         >
           <div
-            className="bg-brand-blue h-3 rounded-full transition-[width] duration-500 ease-in-out"
+            className="bg-brand-blue h-1 rounded-full transition-[width] duration-500 ease-in-out"
             style={{ width: `${progress}%` }}
           ></div>
         </div>
       </div>
 
       {/* Quiz Card */}
-      <div className="bg-white border border-mist rounded-2xl shadow-sm p-6 sm:p-8">
+      <div className="bg-white rounded-2xl p-4 sm:p-8">
         {/* Keyed by question: the card stays, its contents arrive fresh for each question. */}
         <div key={currentQuestion} className="animate-stage-in">
-        <div className="mb-8">
+        <div className="mb-6">
           <h1
-            className="text-xl sm:text-2xl font-heading font-bold text-ink mb-4 leading-tight animate-rise-in"
+            className="text-xl sm:text-2xl font-heading font-bold text-ink mb-2 leading-tight animate-rise-in"
             style={{ animationDelay: '60ms' }}
           >
             {question.question}
           </h1>
-          <div className="text-sm font-medium text-slate-body bg-slate-50 border border-mist inline-flex px-4 py-1.5 rounded-full">
-            Bible Passage: {quiz.passage}
-          </div>
+          <p className="text-sm text-slate-body">{quiz.passage}</p>
         </div>
 
         {/* Options */}
         <div
-          className="space-y-4 mb-10 stagger-in"
+          className="space-y-2 mb-6 stagger-in"
           style={{ '--stagger-base': '120ms' }}
           role="group"
           aria-label="Answer options"
@@ -316,13 +310,13 @@ const QuizTaker = () => {
                 key={index}
                 aria-pressed={isSelected}
                 onClick={() => handleAnswerSelect(index)}
-                className={`w-full p-4 sm:p-5 text-left rounded-xl border-2 transition-[border-color,background-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] flex items-center space-x-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
+                className={`w-full min-h-[56px] p-3 text-left rounded-xl border-2 transition-[border-color,background-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
                   isSelected
-                    ? 'border-brand-blue bg-brand-blue/5 text-brand-blue shadow-sm'
-                    : 'border-mist bg-white hover:border-brand-blue/40 hover:bg-slate-50 text-ink'
+                    ? 'border-brand-blue bg-brand-blue/5 text-brand-blue'
+                    : 'border-transparent bg-slate-50 hover:bg-slate-100 text-ink'
                 }`}
               >
-                <div className={`flex-shrink-0 w-10 h-10 rounded-full border-2 flex items-center justify-center font-heading font-semibold transition-colors ${
+                <div className={`flex-shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center text-sm font-heading font-semibold transition-colors ${
                   isSelected
                     ? 'border-brand-blue bg-brand-blue text-white'
                     : 'border-mist bg-white text-slate-body'
@@ -333,40 +327,43 @@ const QuizTaker = () => {
                     optionLabels[index]
                   )}
                 </div>
-                <span className={`text-base sm:text-lg ${isSelected ? 'font-medium' : ''}`}>{option}</span>
+                <span className={`text-base ${isSelected ? 'font-medium' : ''}`}>{option}</span>
               </button>
             );
           })}
         </div>
         </div>
 
-        {/* Navigation */}
-        <div className="flex justify-between items-center pt-6 border-t border-mist">
-          <Button
-            variant="secondary"
-            onClick={prevQuestion}
-            disabled={currentQuestion === 0}
-            className="px-6 py-2.5"
-          >
-            <ArrowLeft className="w-4 h-4" /> Previous
-          </Button>
-          
+        {/* Navigation: the main action fills the row, in thumb reach; Back is a bare link */}
+        <div className="flex items-center gap-2">
+          {currentQuestion > 0 && (
+            <button
+              type="button"
+              onClick={prevQuestion}
+              className="inline-flex min-h-[48px] items-center gap-1 rounded-xl px-3 text-base font-medium text-slate-body hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back
+            </button>
+          )}
           <Button
             variant="primary"
             onClick={nextQuestion}
             disabled={answers[currentQuestion] === null || submitting}
-            className="px-8 py-2.5"
+            className="flex-1 min-h-[48px] text-base"
           >
-            {currentQuestion === quiz.questions.length - 1 
-              ? (submitting ? 'Submitting...' : <>Finish Quiz <Check className="w-4 h-4" /></>)
+            {currentQuestion === quiz.questions.length - 1
+              ? (submitting ? 'Submitting…' : <>Submit my answers <Check className="w-4 h-4" /></>)
               : <>Next <ArrowRight className="w-4 h-4" /></>
             }
           </Button>
         </div>
+        {answers[currentQuestion] === null && (
+          <p className="mt-2 text-sm text-slate-body">Choose an answer to continue.</p>
+        )}
       </div>
 
       {/* Participant Info */}
-      <div className="text-center mt-6 text-sm text-slate-body">
+      <div className="text-center mt-4 text-sm text-slate-body">
         Participant: <strong className="text-ink font-medium">{userName}</strong>
       </div>
     </div>

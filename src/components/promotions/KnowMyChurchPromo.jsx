@@ -10,22 +10,22 @@ const MODULES = [
 
 const KnowMyChurchPromo = () => {
   return (
-    <section className="bg-paper-tone py-24 md:py-36">
-      <div className="container mx-auto px-4 grid gap-12 lg:grid-cols-12">
+    <section className="bg-paper-tone py-12 md:py-36">
+      <div className="container mx-auto px-4 grid gap-8 md:gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <h2 className="reveal font-display text-4xl md:text-6xl leading-[1.02] tracking-[-0.01em] text-ink">
+          <h2 className="reveal font-display text-3xl md:text-6xl leading-[1.02] tracking-[-0.01em] text-ink">
             Your whole church in one place
           </h2>
-          <p className="reveal mt-6 text-lg leading-relaxed text-ink" style={{ transitionDelay: '80ms' }}>
-            Know Your Church keeps classes, members, trips and the volunteer roster under one church code.
-            Each class gets one link for the WhatsApp group. No app to download, and the free trial needs no credit card.
+          <p className="reveal mt-4 md:mt-6 text-base md:text-lg leading-relaxed text-ink" style={{ transitionDelay: '80ms' }}>
+            Know Your Church keeps classes, members, trips and the volunteer roster under one church code.{' '}
+            <span className="hidden sm:inline">Each class gets one link for the WhatsApp group. No app to download, and the free trial needs no credit card.</span>
           </p>
-          <div className="reveal mt-8" style={{ transitionDelay: '160ms' }}>
+          <div className="reveal mt-6 md:mt-8" style={{ transitionDelay: '160ms' }}>
             <a
               href="https://knowurchurch.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#C9A15A] text-[#141F38] px-7 py-3.5 rounded-btn hover:bg-[#D4AC66] transition-colors font-semibold text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A15A] focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 bg-[#C9A15A] text-[#141F38] px-6 min-h-[48px] rounded-btn hover:bg-[#D4AC66] transition-colors font-semibold text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A15A] focus-visible:ring-offset-2"
             >
               Start a free trial
               <ArrowUpRight className="w-4 h-4" />
@@ -33,11 +33,11 @@ const KnowMyChurchPromo = () => {
           </div>
         </div>
 
-        <ul className="lg:col-span-6 lg:col-start-7 grid gap-y-10 gap-x-10 sm:grid-cols-2 content-center">
+        <ul className="lg:col-span-6 lg:col-start-7 grid gap-y-6 md:gap-y-10 gap-x-10 sm:grid-cols-2 content-center">
           {MODULES.map(({ label, desc }, i) => (
             <li key={label} className="reveal" style={{ transitionDelay: `${i * 50}ms` }}>
-              <h3 className="font-display text-2xl md:text-3xl leading-tight text-ink">{label}</h3>
-              <p className="mt-2 text-[17px] leading-relaxed text-ink/85">{desc}</p>
+              <h3 className="font-display text-xl md:text-3xl leading-tight text-ink">{label}</h3>
+              <p className="mt-1 md:mt-2 text-base md:text-[17px] leading-relaxed text-ink/85">{desc}</p>
             </li>
           ))}
         </ul>
