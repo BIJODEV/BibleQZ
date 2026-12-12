@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
+import { useHeaderTone } from '../components/Layout/headerTone';
 
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+// What the quiz leader sees when a participant sends their results link.
 const Results = () => {
   const [results, setResults] = useState(null);
   const [error, setError] = useState('');
+  useHeaderTone('dark');
 
   useEffect(() => {
     const hash = window.location.hash.substring(1);
@@ -22,113 +28,114 @@ const Results = () => {
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <div className="card bg-red-50 border border-red-200 rounded-2xl max-w-2xl mx-auto p-8 shadow-sm">
-          <h2 className="text-2xl font-heading font-bold text-red-800 mb-4">Invalid Results Link</h2>
-          <p className="text-red-600">{error}</p>
-        </div>
+      <div className="container mx-auto max-w-2xl px-4 py-8 md:py-16">
+        <X className="w-6 h-6 text-red-700" aria-hidden="true" />
+        <h1 className="mt-2 font-display text-3xl md:text-5xl leading-[1.1] text-ink">That link didn’t work</h1>
+        <p role="alert" className="mt-2 text-base md:text-lg leading-relaxed text-slate-body">
+          {error === 'No results data found'
+            ? 'This link has no results in it. Ask the person to copy it again from their results screen and send the whole link.'
+            : 'The results link looks incomplete. Ask the person to copy it again from their results screen and send the whole link.'}
+        </p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex min-h-[48px] items-center rounded-2xl bg-ink px-6 text-base font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+        >
+          Go home
+        </Link>
       </div>
     );
   }
 
   if (!results) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <div className="animate-pulse">
-          <div className="h-8 bg-mist rounded w-3/4 mx-auto mb-4"></div>
-          <div className="h-4 bg-mist rounded w-1/2 mx-auto"></div>
+      <div className="container mx-auto max-w-2xl px-4 py-8" aria-busy="true" aria-label="Loading results">
+        <div className="animate-pulse motion-reduce:animate-none">
+          <div className="h-8 bg-ink/10 rounded w-3/4 mb-4"></div>
+          <div className="h-4 bg-ink/10 rounded w-1/2"></div>
         </div>
       </div>
     );
   }
 
+  const percentage = Math.round((results.score / results.total) * 100);
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="card text-center mb-8 rounded-2xl border border-mist shadow-lg p-6 md:p-8">
-          <h1 className="text-2xl md:text-3xl font-heading font-bold text-ink mb-4 md:mb-6">
-            Quiz Results - {results.userName}
-          </h1>
-          <div className="bg-gradient-to-r from-brand-blue to-brand-violet inline-block p-1 md:p-1.5 rounded-full shadow-brand mb-4">
-            <div className="bg-white rounded-full p-6 md:p-8">
-              <div className="text-4xl md:text-5xl font-heading font-bold text-brand-blue">
-                {results.score}/{results.total}
-              </div>
-            </div>
-          </div>
-          <p className="mt-2 md:mt-4 text-base md:text-lg text-slate-body">
-            <span className="font-medium text-ink">{results.quizTitle}</span> - {results.passage}
+    <div>
+      {/* Night band: the score is the one thing it says */}
+      <section className="bg-night text-white">
+        <div className="container mx-auto max-w-2xl px-4 pt-6 pb-12 md:pt-12 md:pb-16">
+          <p className="text-sm text-white/80">
+            {results.quizTitle} · {results.passage}
           </p>
+          <h1 className="mt-2 font-display text-3xl md:text-5xl leading-[1.1] tracking-[-0.01em]">
+            {results.userName}’s results
+          </h1>
+          <div className="mt-4 flex items-baseline gap-3">
+            <span className="font-display text-7xl md:text-8xl leading-none">
+              {results.score}/{results.total}
+            </span>
+            <span className="font-display text-2xl text-white/80">{percentage}%</span>
+          </div>
         </div>
+      </section>
 
-        {/* Detailed Results */}
-        <div className="card rounded-2xl border border-mist shadow-lg p-6 md:p-8">
-          <h3 className="text-xl md:text-2xl font-heading font-bold text-ink mb-6">Detailed Answers</h3>
-          <div className="space-y-6">
+      {/* Rising sheet */}
+      <section className="relative -mt-6 rounded-t-[22px] bg-paper-tone pb-12">
+        <div className="container mx-auto max-w-2xl px-4 pt-6">
+          <h2 className="mb-2 text-sm font-semibold text-slate-body">
+            Answers · {results.score} of {results.total} right
+          </h2>
+          <ul className="rounded-2xl bg-white">
             {results.answers.map((answer, index) => {
-              const displayOptions = answer.activeOptions || answer.options;
-              const optionLabels = ['A', 'B', 'C', 'D'];
-              
+              const options = answer.activeOptions || answer.options;
               return (
-                <div 
-                  key={index} 
-                  className={`border-2 rounded-2xl p-5 md:p-6 ${
-                    answer.isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'
-                  }`}
+                <li
+                  key={index}
+                  className="relative flex items-start gap-3 p-4 before:absolute before:top-0 before:left-[52px] before:right-0 before:h-px before:bg-ink/[0.07] first:before:hidden"
                 >
-                  <div className="flex items-start space-x-3 md:space-x-4 mb-4">
-                    <div className={`flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-white ${
-                      answer.isCorrect ? 'bg-green-500' : 'bg-red-500'
-                    }`}>
-                      {answer.isCorrect ? <Check className="w-5 h-5" /> : <X className="w-5 h-5" />}
-                    </div>
-                    <div>
-                      <h4 className="font-heading font-semibold text-base md:text-lg text-ink">
-                        Question {index + 1}: {answer.question}
-                      </h4>
-                    </div>
-                  </div>
-
-                  <div className="ml-11 md:ml-14 space-y-2 md:space-y-3">
-                    {displayOptions.map((option, optIndex) => {
-                      let optionClass = 'text-slate-body';
-                      let label = '';
-                      let isSelected = false;
-                      
-                      if (optIndex === answer.correctAnswer) {
-                        optionClass = 'text-green-700 font-medium';
-                        label = ' ✓ Correct';
-                        isSelected = true;
-                      } else if (optIndex === answer.userAnswer && !answer.isCorrect) {
-                        optionClass = 'text-red-700 font-medium';
-                        label = ' ✗ Your answer';
-                        isSelected = true;
-                      }
-                      
-                      return (
-                        <div key={optIndex} className={`text-sm md:text-base ${optionClass} ${isSelected ? 'bg-white/50 p-2 rounded-lg' : 'p-2'}`}>
-                          <span className="font-semibold mr-2">
-                            {optionLabels[optIndex]}.
-                          </span>
-                          {option}
-                          <span className="ml-2 font-bold">{label}</span>
-                        </div>
-                      );
-                    })}
-                    
+                  <span className={`mt-0.5 shrink-0 ${answer.isCorrect ? 'text-green-700' : 'text-red-700'}`} aria-hidden="true">
+                    {answer.isCorrect ? <Check className="w-5 h-5" /> : <X className="w-5 h-5" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-semibold text-ink leading-snug">
+                      {index + 1}. {answer.question}
+                    </h3>
+                    <p className={`mt-1 text-sm ${answer.isCorrect ? 'text-slate-body' : 'font-semibold text-red-700'}`}>
+                      {answer.isCorrect ? `${options[answer.userAnswer]} · Correct` : 'Not quite'}
+                    </p>
+                    <ul className="mt-2 space-y-1 text-sm">
+                      {options.map((option, optIndex) => {
+                        const right = optIndex === answer.correctAnswer;
+                        const yours = optIndex === answer.userAnswer;
+                        return (
+                          <li key={optIndex} className={right ? 'font-semibold text-green-700' : yours ? 'font-semibold text-red-700' : 'text-slate-body'}>
+                            {LETTERS[optIndex]}. {option}
+                            {right && ' · Right answer'}
+                            {yours && !right && ' · Your answer'}
+                          </li>
+                        );
+                      })}
+                    </ul>
                     {answer.explanation && (
-                      <div className="mt-4 p-4 bg-white rounded-xl border border-mist shadow-sm">
-                        <strong className="text-ink font-heading">Explanation:</strong> 
-                        <p className="text-slate-body mt-1 text-sm md:text-base">{answer.explanation}</p>
-                      </div>
+                      <p className="mt-3 text-sm leading-relaxed text-slate-body">
+                        <span className="font-semibold text-ink">Why.</span> {answer.explanation}
+                      </p>
                     )}
                   </div>
-                </div>
+                </li>
               );
             })}
+          </ul>
+          <div className="mt-2 flex justify-center">
+            <Link
+              to="/"
+              className="inline-flex min-h-[44px] items-center rounded-btn text-base font-semibold text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            >
+              Open BibleQ
+            </Link>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
