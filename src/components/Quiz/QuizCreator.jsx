@@ -43,7 +43,7 @@ const isQuestionComplete = (q) =>
 const primaryButton =
   'min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-base font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-60';
 const panel = 'bg-white rounded-2xl p-4 sm:p-6';
-const fieldLabel = 'block text-base font-semibold text-ink mb-2';
+const fieldLabel = 'block text-sm font-semibold text-ink mb-1';
 
 const QuizCreator = () => {
   const { user } = useAuth();
@@ -356,10 +356,10 @@ const QuizCreator = () => {
           <div className="grid gap-6 lg:gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-8 space-y-6">
               <section className={panel} aria-labelledby="quiz-about">
-                <h2 id="quiz-about" className="text-xl md:text-2xl font-semibold tracking-[-0.01em]">
+                <h2 id="quiz-about" className="sr-only md:not-sr-only md:text-2xl font-semibold tracking-[-0.01em]">
                   About the quiz
                 </h2>
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div className="md:mt-4 grid gap-3 md:gap-4 md:grid-cols-2">
                   <div>
                     <label htmlFor="quiz-title" className={fieldLabel}>
                       Title
@@ -372,7 +372,7 @@ const QuizCreator = () => {
                         setValidationError('');
                         setQuiz((prev) => ({ ...prev, title: e.target.value }));
                       }}
-                      className="min-h-[52px] !text-base"
+                      className="!min-h-[44px] !py-2 md:!min-h-[48px] md:!py-3"
                       placeholder="e.g., John Meditation Quiz"
                       required
                     />
@@ -389,7 +389,7 @@ const QuizCreator = () => {
                         setValidationError('');
                         setQuiz((prev) => ({ ...prev, passage: e.target.value }));
                       }}
-                      className="min-h-[52px] !text-base"
+                      className="!min-h-[44px] !py-2 md:!min-h-[48px] md:!py-3"
                       placeholder="e.g., John 3:1-16"
                       required
                     />
@@ -413,8 +413,7 @@ const QuizCreator = () => {
                       id="quiz-description"
                       value={quiz.description}
                       onChange={(e) => setQuiz((prev) => ({ ...prev, description: e.target.value }))}
-                      className="!text-base"
-                      rows={3}
+                      rows={2}
                       placeholder="Add any context or instructions for your group"
                     />
                     </div>
