@@ -10,8 +10,23 @@ const MODULES = [
 
 const KnowMyChurchPromo = () => {
   return (
-    <section className="bg-paper-tone py-12 md:py-36">
-      <div className="container mx-auto px-4 grid gap-8 md:gap-12 lg:grid-cols-12">
+    <section className="md:bg-paper-tone py-6 md:py-36">
+      <div className="container mx-auto px-4 md:hidden">
+        <div className="reveal rounded-2xl bg-paper-tone p-4">
+          <h2 className="font-display text-[22px] font-semibold leading-tight text-ink">Your whole church in one place</h2>
+          <p className="mt-2 text-sm text-ink/75">Sunday school, members, trips and the duty roster, in Know Your Church.</p>
+          <a
+            href="https://knowurchurch.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-btn text-[15px] font-semibold text-[#7A5A1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A15A]"
+          >
+            Start a free trial
+            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <div className="container mx-auto px-4 grid gap-8 md:gap-12 lg:grid-cols-12 max-md:hidden">
         <div className="lg:col-span-5">
           <h2 className="reveal font-display text-3xl md:text-6xl leading-[1.02] tracking-[-0.01em] text-ink">
             Your whole church in one place
