@@ -126,11 +126,12 @@ const Login = () => {
   return (
     <section className="grid lg:grid-cols-12 lg:min-h-[calc(100svh-4.5rem)]">
       {/* What you get */}
-      <div className="lg:col-span-7 bg-night text-white px-4 sm:px-8 lg:pl-[calc((100vw-1024px)/2+1rem)] xl:pl-[calc((100vw-1280px)/2+1rem)] 2xl:pl-[calc((100vw-1536px)/2+1rem)] lg:pr-16 pt-6 pb-8 md:pt-20 md:pb-12 lg:pb-24">
-        <h1 className="font-display text-3xl md:text-7xl leading-[1.1] md:leading-[1] tracking-[-0.02em] max-w-[14ch]">
+      <div className="lg:col-span-7 bg-night text-white px-4 sm:px-8 lg:pl-[calc((100vw-1024px)/2+1rem)] xl:pl-[calc((100vw-1280px)/2+1rem)] 2xl:pl-[calc((100vw-1536px)/2+1rem)] lg:pr-16 pt-1 pb-5 md:pt-20 md:pb-12 lg:pb-24">
+        <h1 className="font-display text-[28px] md:text-7xl leading-[1.1] md:leading-[1] tracking-[-0.02em] md:max-w-[14ch]">
           Create a quiz for your group
         </h1>
-        <p className="mt-3 md:mt-6 text-base md:text-xl leading-relaxed text-white/90 max-w-[46ch]">
+        <p className="mt-2 text-sm text-white/80 md:hidden">Share one link and watch the answers arrive.</p>
+        <p className="max-md:hidden md:mt-6 text-base md:text-xl leading-relaxed text-white/90 max-w-[46ch]">
           Write the questions once, share one link, and watch the answers arrive as people finish. Nobody answering
           needs an account.
         </p>
@@ -149,7 +150,7 @@ const Login = () => {
             ref={tabs.containerRef}
             role="tablist"
             aria-label="Sign-in methods"
-            className="relative isolate mt-8 flex gap-1 rounded-2xl bg-ink/[0.06] p-1"
+            className="relative isolate mt-5 md:mt-8 flex gap-1 rounded-2xl bg-ink/[0.06] p-1"
           >
             <span aria-hidden="true" className="rounded-xl bg-white" style={tabs.indicatorStyle} />
             <button

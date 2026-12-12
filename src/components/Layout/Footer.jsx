@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 
 const LINKS = [
@@ -13,6 +13,8 @@ const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  // The home page already has a Know Your Church card, so on phones the footer doesn't repeat it there.
+  const onHome = useLocation().pathname === '/';
 
   return (
     <footer className="bg-night text-white">
@@ -22,7 +24,7 @@ const Footer = () => {
           href="https://knowurchurch.com"
           target="_blank"
           rel="noopener noreferrer"
-          className={`group flex min-h-[48px] items-center justify-between gap-4 rounded-2xl transition-colors duration-200 md:min-h-0 md:bg-white/[0.06] md:p-6 md:px-8 md:gap-10 md:hover:bg-white/[0.09] ${focus}`}
+          className={`${onHome ? 'max-md:!hidden ' : ''}group flex min-h-[48px] items-center justify-between gap-4 rounded-2xl transition-colors duration-200 md:min-h-0 md:bg-white/[0.06] md:p-6 md:px-8 md:gap-10 md:hover:bg-white/[0.09] ${focus}`}
         >
           <p className="text-base leading-relaxed">
             <span className="font-semibold">Also from us: Know Your Church.</span>{' '}

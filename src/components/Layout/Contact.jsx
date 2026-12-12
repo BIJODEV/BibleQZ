@@ -52,16 +52,17 @@ const Contact = () => {
         description="Have feedback, ideas, or questions about BibleQ? Get in touch."
       />
       <section className="grid lg:grid-cols-2 lg:min-h-[calc(100svh-4.5rem)]">
-        <div className="px-4 sm:px-8 lg:pl-[calc((100vw-1024px)/2+1rem)] xl:pl-[calc((100vw-1280px)/2+1rem)] 2xl:pl-[calc((100vw-1536px)/2+1rem)] lg:pr-16 py-14 md:py-20 flex flex-col justify-center">
-          <h1 className="font-display text-6xl md:text-8xl leading-[0.98] tracking-[-0.02em]">Write to us</h1>
-          <p className="mt-6 text-lg md:text-xl leading-relaxed max-w-[46ch]">
+        <div className="px-4 sm:px-8 lg:pl-[calc((100vw-1024px)/2+1rem)] xl:pl-[calc((100vw-1280px)/2+1rem)] 2xl:pl-[calc((100vw-1536px)/2+1rem)] lg:pr-16 pt-2 pb-8 md:py-20 flex flex-col justify-center">
+          <h1 className="font-display text-[28px] md:text-8xl leading-tight md:leading-none tracking-[-0.02em]">Write to us</h1>
+          <p className="mt-1 text-sm text-ink/75 md:hidden">An idea, a mistake, or just hello.</p>
+          <p className="max-md:hidden md:mt-6 text-lg md:text-xl leading-relaxed max-w-[46ch]">
             A game idea, a wrong answer you spotted, a quiz that didn’t work, or just hello. It all comes to the same
             inbox.
           </p>
 
-          <fieldset className="mt-10">
+          <fieldset className="mt-6 md:mt-10">
             <legend className="text-lg font-semibold">What’s it about?</legend>
-            <div ref={picker.containerRef} className="relative isolate mt-4 grid sm:grid-cols-2 gap-2.5 max-w-xl">
+            <div ref={picker.containerRef} className="relative isolate mt-3 md:mt-4 grid sm:grid-cols-2 gap-2 md:gap-2.5 max-w-xl">
               <span aria-hidden="true" className="z-[1] rounded-2xl bg-brand-blue" style={picker.indicatorStyle} />
               {TOPICS.map((t) => {
                 const on = t.id === topicId;
@@ -72,7 +73,7 @@ const Contact = () => {
                     aria-pressed={on}
                     data-seg={t.id}
                     onClick={() => setTopicId(t.id)}
-                    className={`group relative min-h-[56px] rounded-2xl px-5 py-3 text-left text-base font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
+                    className={`group relative min-h-[48px] md:min-h-[56px] rounded-2xl px-5 py-3 text-left text-base font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
                       on ? 'text-white' : 'text-ink'
                     }`}
                   >
@@ -89,10 +90,10 @@ const Contact = () => {
             </div>
           </fieldset>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="mt-6 md:mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 md:gap-y-4">
             <a
               href={mailto(topic)}
-              className="group inline-flex items-center gap-3 min-h-[56px] rounded-2xl bg-ink px-8 text-lg font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+              className="group inline-flex items-center justify-center max-md:w-full gap-3 min-h-[52px] md:min-h-[56px] rounded-2xl bg-ink px-8 text-lg font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
             >
               <Mail className="w-5 h-5" aria-hidden="true" />
               Write the email
@@ -111,7 +112,7 @@ const Contact = () => {
           </p>
         </div>
 
-        <figure className="relative min-h-[22rem] lg:min-h-0 bg-night">
+        <figure className="relative min-h-[14rem] md:min-h-[22rem] lg:min-h-0 bg-night">
           <img
             src={PHOTO(1920)}
             srcSet={`${PHOTO(960)} 960w, ${PHOTO(1920)} 1920w`}
