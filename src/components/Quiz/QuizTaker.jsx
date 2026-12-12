@@ -6,6 +6,7 @@ import { useToast } from '../../contexts/ToastContext';
 import Results from './Results';
 import Button from '../UI/Button';
 import Input from '../UI/Input';
+import { useHideChrome } from '../Layout/headerTone';
 
 const QuizTaker = () => {
   const { toast } = useToast();
@@ -22,6 +23,9 @@ const QuizTaker = () => {
   
   const isSubmittingRef = useRef(false);
   const hasSubmittedRef = useRef(false);
+
+  // While answering, phones give the whole screen to the question.
+  useHideChrome({ header: quizStarted && !showResults });
 
   const [searchParams] = useSearchParams();
   const quizId = searchParams.get('quizId');
@@ -187,16 +191,16 @@ const QuizTaker = () => {
     return (
       <div className="max-w-2xl mx-auto">
         <div className="bg-white rounded-2xl p-4 sm:p-8">
-          <BookOpen className="w-6 h-6 text-brand-blue" aria-hidden="true" />
-          <h1 className="mt-3 text-2xl sm:text-3xl font-heading font-bold text-ink leading-tight">{quiz.title}</h1>
+          <BookOpen className="w-6 h-6 text-brand-blue max-md:hidden" aria-hidden="true" />
+          <h1 className="md:mt-3 text-2xl sm:text-3xl font-heading font-bold text-ink leading-tight">{quiz.title}</h1>
 
-          <dl className="mt-4 space-y-3 text-base text-slate-body">
+          <dl className="mt-4 grid grid-cols-2 gap-3 text-base text-slate-body md:block md:space-y-3">
             <div>
               <dt className="text-sm text-slate-body">Bible passage</dt>
               <dd className="text-ink">{quiz.passage}</dd>
             </div>
             {quiz.description && (
-              <div>
+              <div className="col-span-2 max-md:order-last">
                 <dt className="text-sm text-slate-body">About this quiz</dt>
                 <dd className="text-ink">{quiz.description}</dd>
               </div>
@@ -335,6 +339,7 @@ const QuizTaker = () => {
         </div>
 
         {/* Navigation: the main action fills the row, in thumb reach; Back is a bare link */}
+        <div className="max-md:sticky max-md:bottom-0 max-md:-mx-4 max-md:-mb-4 max-md:rounded-b-2xl max-md:bg-white max-md:px-4 max-md:py-3 max-md:shadow-[0_-12px_24px_-16px_rgb(0_0_0/0.3)]">
         <div className="flex items-center gap-2">
           {currentQuestion > 0 && (
             <button
@@ -360,6 +365,7 @@ const QuizTaker = () => {
         {answers[currentQuestion] === null && (
           <p className="mt-2 text-sm text-slate-body">Choose an answer to continue.</p>
         )}
+        </div>
       </div>
 
       {/* Participant Info */}

@@ -194,7 +194,7 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
                 className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base font-semibold text-ink">{quiz.title}</span>
+                  <span className="block text-base font-semibold text-ink max-md:line-clamp-2 md:truncate">{quiz.title}</span>
                   <span className="block text-sm text-slate-body">
                     {quiz.passage} · {quiz.questions.length} {quiz.questions.length === 1 ? 'question' : 'questions'} · {took} took it
                   </span>

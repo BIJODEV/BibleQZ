@@ -262,6 +262,16 @@ const QuizCreator = () => {
       // The button itself confirms (it turns green with a tick), and the link panel grows out of it.
       hold('saved', setJustSaved);
       setAnnounce(firstTime ? 'Quiz saved. Your share link is ready below.' : 'Changes saved.');
+      // On phones and tablets the link panel is far below the pinned button, so bring it to the person.
+      if (firstTime && window.matchMedia?.('(max-width: 1023px)').matches) {
+        setTimeout(
+          () =>
+            document
+              .getElementById('quiz-share-link')
+              ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }),
+          100
+        );
+      }
     } else {
       const msg = 'Failed to create quiz. Please try again.';
       setValidationError(msg);
@@ -319,8 +329,8 @@ const QuizCreator = () => {
     <div className="bg-paper-tone text-ink">
       {/* Title band, with the workspace tabs dropping onto the paper below */}
       <section className="bg-night text-white">
-        <div className="container mx-auto px-4 pt-2 md:pt-16">
-          <h1 className="font-display text-3xl md:text-7xl leading-[1] tracking-[-0.02em]">Create a quiz</h1>
+        <div className="container mx-auto px-4 pt-1 md:pt-16">
+          <h1 className="max-md:sr-only font-display text-3xl md:text-7xl leading-[1] tracking-[-0.02em]">Create a quiz</h1>
           <p className="hidden md:block mt-4 text-xl leading-relaxed text-white/90 max-w-[52ch]">
             Write the questions, share one link with your group, and watch the answers arrive.
           </p>
@@ -328,7 +338,7 @@ const QuizCreator = () => {
             ref={tabs.containerRef}
             role="tablist"
             aria-label="Quiz creator workspace"
-            className="relative isolate mt-3 md:mt-10 flex gap-1 overflow-x-auto"
+            className="relative isolate md:mt-10 flex gap-1 overflow-x-auto"
           >
             <span aria-hidden="true" className="rounded-t-2xl bg-paper-tone" style={tabs.indicatorStyle} />
             {TABS.map((t) => {
@@ -578,7 +588,21 @@ const QuizCreator = () => {
                 {ready ? 'Everything is in place.' : `Still to do: ${checklist.find((c) => !c.done).label.toLowerCase()}`}
               </p>
             )}
-            {renderSaveButton(barButtonRef)}
+            <div className="flex gap-2">
+              <div className="flex-1">{renderSaveButton(barButtonRef)}</div>
+              {shareLink && (
+                <button
+                  type="button"
+                  onClick={copyToClipboard}
+                  className={`min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl px-5 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+                    copied ? 'bg-emerald-600 text-white' : 'bg-sky-tint-1 text-brand-blue'
+                  }`}
+                >
+                  <MorphIcon show={copied} on={<Check className="w-4 h-4" />} off={<Copy className="w-4 h-4" />} />
+                  {copied ? 'Copied' : 'Copy link'}
+                </button>
+              )}
+            </div>
           </div>
         )}
 
