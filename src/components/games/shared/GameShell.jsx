@@ -19,7 +19,7 @@ export const TeamScoreboard = ({ teams, currentTeam, tone = 'dark', registerTarg
         <div
           key={key}
           ref={registerTarget ? registerTarget(key) : undefined}
-          className={`flex items-baseline gap-2 rounded-full px-3.5 py-1.5 transition-colors duration-200 ${
+          className={`flex items-baseline gap-2 whitespace-nowrap rounded-full px-3 md:px-3.5 py-1.5 transition-colors duration-200 ${
             settling ? 'animate-settle motion-reduce:animate-none' : ''
           } ${
             active
@@ -72,33 +72,34 @@ const GameShell = ({
   return (
     <section className={`${dark ? 'bg-night text-white' : 'bg-paper-tone text-ink'} min-h-[100svh] md:min-h-[calc(100svh-4.5rem)] flex flex-col`}>
       <div className={`container mx-auto px-4 pt-3 md:pt-7 ${setup ? 'max-md:hidden' : ''}`}>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex items-center justify-between gap-2 md:flex-wrap md:gap-x-6 md:gap-y-3">
           <div
-            className={`flex items-center gap-4 min-w-0 transition-opacity duration-300 ease-in-out ${
+            className={`flex items-center md:gap-4 min-w-0 transition-opacity duration-300 ease-in-out ${
               focus || finishing ? 'opacity-50 hover:opacity-100 focus-within:opacity-100' : ''
             }`}
           >
             <button
               type="button"
               onClick={onExit}
-              className={`inline-flex items-center gap-2 min-h-[44px] pr-2 font-semibold rounded-btn focus-visible:outline-none focus-visible:ring-2 ${
+              aria-label={exitLabel}
+              className={`inline-flex items-center gap-2 min-h-[44px] min-w-[44px] pr-2 font-semibold rounded-btn focus-visible:outline-none focus-visible:ring-2 ${
                 dark ? 'text-white/85 hover:text-white focus-visible:ring-white' : 'text-ink/80 hover:text-ink focus-visible:ring-brand-blue'
               }`}
             >
               <ArrowLeft className="w-5 h-5" aria-hidden="true" />
-              {exitLabel}
+              <span className="max-md:hidden">{exitLabel}</span>
             </button>
-            <span className="flex items-center gap-2 min-w-0">
+            <span className="flex items-center gap-2 min-w-0 max-md:sr-only">
               <span className={`w-3 h-3 rounded-full flex-shrink-0 ${accent}`} aria-hidden="true" />
               <span className="font-semibold truncate">{title}</span>
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
             {progress && (
               <span
-                className={`text-sm tabular-nums transition-opacity duration-300 ease-in-out ${dark ? 'text-white/80' : 'text-ink/75'} ${
+                className={`whitespace-nowrap text-sm tabular-nums transition-opacity duration-300 ease-in-out ${dark ? 'text-white/80' : 'text-ink/75'} ${
                   focus || finishing ? 'opacity-50' : ''
-                }`}
+                } ${teamMode ? 'max-[359px]:sr-only' : ''}`}
               >
                 {progress.current} of {progress.total}
               </span>
@@ -129,7 +130,7 @@ const GameShell = ({
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className={`mt-4 h-1.5 w-full rounded-full overflow-hidden transition-opacity duration-300 ease-in-out ${dark ? 'bg-white/15' : 'bg-ink/10'} ${
+            className={`mt-2 md:mt-4 h-1.5 w-full rounded-full overflow-hidden transition-opacity duration-300 ease-in-out ${dark ? 'bg-white/15' : 'bg-ink/10'} ${
               focus || finishing ? 'opacity-50' : ''
             }`}
           >

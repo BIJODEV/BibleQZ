@@ -180,7 +180,7 @@ function GamesMain() {
               <p id="play-mode-label-phone" className="mb-2 text-sm font-semibold text-slate-body">
                 How are you playing?
               </p>
-              <div role="radiogroup" aria-labelledby="play-mode-label-phone" className="flex rounded-2xl bg-ink/5 p-1">
+              <div role="radiogroup" aria-labelledby="play-mode-label-phone" className="grid grid-cols-[1fr_2fr] rounded-2xl bg-ink/5 p-1">
                 {[
                   { team: false, label: 'Solo' },
                   { team: true, label: 'Team A vs Team B' },
@@ -193,7 +193,7 @@ function GamesMain() {
                       role="radio"
                       aria-checked={on}
                       onClick={() => !on && chooseMode(m.team)}
-                      className={`min-h-[44px] flex-1 rounded-xl px-3 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
+                      className={`min-h-[44px] whitespace-nowrap rounded-xl px-2 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
                         on ? 'bg-white text-ink' : 'text-ink/70'
                       }`}
                     >
@@ -203,15 +203,17 @@ function GamesMain() {
                 })}
               </div>
               {teamMode && (
-                <div className="mt-3 flex flex-wrap items-center gap-3">
+                <div className="mt-3 flex items-center justify-between gap-2">
                   <TeamScoreboard teams={teams} currentTeam={currentTeam} tone="light" />
                   <button
                     type="button"
                     onClick={resetScores}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-semibold text-ink/70 rounded-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                    className="inline-flex shrink-0 items-center gap-1 min-h-[44px] whitespace-nowrap pl-2 text-sm font-semibold text-ink/70 rounded-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                    Reset scores
+                    <span>
+                      Reset<span className="max-[379px]:sr-only"> scores</span>
+                    </span>
                   </button>
                 </div>
               )}

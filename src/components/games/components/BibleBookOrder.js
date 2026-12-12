@@ -192,20 +192,20 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
       teams={teams}
       currentTeam={currentTeam}
     >
-      <div className="container mx-auto px-4 py-10 md:py-14 w-full">
+      <div className="container mx-auto px-4 pt-4 md:py-14 w-full">
         <div className="max-w-3xl">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
+          <div className="flex flex-wrap items-center gap-3 mb-3 md:mb-6">
             <TurnChip team={teamMode ? currentTeam : null} />
             <span className="text-base text-white/80">{TESTAMENTS[testament].name}</span>
           </div>
 
           {!outcome && <TimerBar seconds={timer} total={ROUND_SECONDS} />}
 
-          <h1 className="mt-8 font-display text-4xl md:text-5xl leading-tight tracking-[-0.01em]">
+          <h1 className="mt-4 md:mt-8 font-display text-2xl md:text-5xl leading-tight tracking-[-0.01em]">
             {outcome ? 'The order in the Bible' : 'Put these books in Bible order'}
           </h1>
 
-          <div className="mt-6" aria-live="polite">
+          <div className="mt-3 md:mt-6" aria-live="polite">
             {outcome && (
               <p className="mb-5 text-xl md:text-2xl">
                 {outcome.kind === 'right' ? (
@@ -238,32 +238,40 @@ const BibleBookOrder = ({ onBack, teamMode, teams, setTeams, currentTeam, setCur
             <OrderList key={`play-${round}`} items={order} getKey={(b) => b} getLabel={(b) => b} onChange={(next) => { setOrder(next); setFeedback(''); }} accent={ACCENT} lang={lang} />
           )}
 
-          <div className="mt-8">
+          <div className="sticky bottom-0 z-20 -mx-4 mt-4 bg-night px-4 py-3 shadow-[0_-12px_24px_-12px_rgb(0_0_0/0.6)] md:static md:mx-0 md:mt-8 md:bg-transparent md:p-0 md:shadow-none">
             {outcome ? (
-              <DarkButton ref={nextRef} onClick={nextRound}>
+              <DarkButton ref={nextRef} onClick={nextRound} className="max-md:w-full">
                 {round + 1 >= ROUNDS ? 'See results' : 'Next round'}
               </DarkButton>
             ) : (
               <>
-                <div className="min-h-[2rem] mb-3" aria-live="assertive">
+                <div className="md:min-h-[2rem] md:mb-3" aria-live="assertive">
                   {feedback && (
-                    <p key={feedback} className="text-lg font-medium text-amber-200 animate-rise-in motion-reduce:animate-none">
+                    <p key={feedback} className="max-md:mb-2 text-base md:text-lg font-medium text-amber-200 animate-rise-in motion-reduce:animate-none">
                       {feedback}
                     </p>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <DarkButton onClick={check}>
+                  <DarkButton onClick={check} className="max-md:flex-1">
                     Check order
                   </DarkButton>
-                  <DarkButton variant="link" onClick={() => endRound('reveal')}>
+                  <DarkButton variant="link" onClick={() => endRound('reveal')} className="max-md:hidden">
                     Give up and show the order
                   </DarkButton>
                 </div>
-                <p className="mt-5 text-base text-white/75">Tap two books to swap them, use the arrows, or drag a book into place.</p>
+                <p className="mt-5 max-md:hidden text-base text-white/75">Tap two books to swap them, use the arrows, or drag a book into place.</p>
               </>
             )}
           </div>
+          {!outcome && (
+            <div className="py-3 md:hidden">
+              <DarkButton variant="link" onClick={() => endRound('reveal')} className="!px-0">
+                Give up and show the order
+              </DarkButton>
+              <p className="mt-2 text-base text-white/75">Tap two books to swap them, use the arrows, or drag a book into place.</p>
+            </div>
+          )}
         </div>
       </div>
     </GameShell>
