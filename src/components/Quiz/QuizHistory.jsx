@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { RefreshCw, X, BarChart3, BookOpen, Copy, Check, Users, PlayCircle } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
 import { getUserQuizzesWithResults, getQuizResultsFromFirestore } from '../../utils/firebaseQuiz';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
-import Button from '../UI/Button';
-import MorphIcon from '../UI/MorphIcon';
 
 const QuizHistory = ({ onSelectQuiz, onClose }) => {
   const { user } = useAuth();
@@ -14,6 +12,7 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
   const [copiedId, setCopiedId] = useState(null);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'results'
+  const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
     loadQuizHistory();
@@ -28,15 +27,10 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
     setLoading(false);
   };
 
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  const formatDay = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const formatWhen = (d) =>
+    new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const formatTime = (s) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
 
   const viewResults = async (quiz) => {
     setSelectedQuiz(quiz);
@@ -59,15 +53,17 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
     }
   };
 
+  const linkBtn =
+    'inline-flex min-h-[44px] items-center gap-2 rounded-btn text-base font-semibold text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue';
+
   if (loading) {
     return (
-      <div className="card bg-white border border-mist rounded-2xl p-6 shadow-sm">
-        <div className="animate-pulse space-y-4">
-          <div className="h-6 bg-mist rounded w-3/4"></div>
-          {[1, 2, 3].map(i => (
-            <div key={i} className="border border-mist rounded-xl p-4">
-              <div className="h-4 bg-mist rounded w-1/2 mb-2"></div>
-              <div className="h-3 bg-mist rounded w-3/4"></div>
+      <div className="rounded-2xl bg-white p-4" aria-busy="true" aria-label="Loading your quizzes">
+        <div className="animate-pulse motion-reduce:animate-none space-y-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i}>
+              <div className="h-4 bg-ink/10 rounded w-1/2 mb-2"></div>
+              <div className="h-3 bg-ink/10 rounded w-3/4"></div>
             </div>
           ))}
         </div>
@@ -75,222 +71,177 @@ const QuizHistory = ({ onSelectQuiz, onClose }) => {
     );
   }
 
-  // Results View
+  // One quiz's results
   if (viewMode === 'results' && selectedQuiz) {
+    const rows = [...selectedQuiz.results].sort((a, b) => {
+      const diff = b.score / b.total - a.score / a.total;
+      if (diff !== 0) return diff;
+      return (a.timeTaken ?? Infinity) - (b.timeTaken ?? Infinity);
+    });
+    const average = rows.length
+      ? Math.round((rows.reduce((acc, r) => acc + r.score / r.total, 0) / rows.length) * 100)
+      : 0;
+    const top = rows.filter((r) => r.score / r.total >= 0.9).length;
+    const stats = [
+      { value: selectedQuiz.totalParticipants || rows.length, label: 'took it' },
+      { value: `${average}%`, label: 'average' },
+      { value: top, label: 'scored 90%+' },
+    ];
+
     return (
-      <div className="card bg-white border border-mist rounded-2xl p-6 shadow-sm">
-        <div className="flex justify-between items-start mb-6">
-          <div>
-            <h3 className="text-xl font-heading font-bold text-ink">Quiz Results</h3>
-            <p className="text-sm text-slate-body mt-1">{selectedQuiz.title} - {selectedQuiz.passage}</p>
-          </div>
-          <div className="flex space-x-2">
-            <Button
-              variant="secondary"
-              onClick={refreshResults}
-              className="text-xs px-3 py-1.5 h-auto"
-            >
-              <RefreshCw className="w-3 h-3 mr-1.5" />
-              Refresh
-            </Button>
-            <button
-              type="button"
-              onClick={closeResults}
-              aria-label="Back to quiz history list"
-              className="text-slate-body hover:text-ink p-1.5 rounded-btn transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
+      <div className="w-full max-w-4xl mx-auto">
+        <button type="button" onClick={closeResults} className={linkBtn}>
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Your quizzes
+        </button>
+        <h3 className="mt-2 text-xl font-semibold text-ink">{selectedQuiz.title}</h3>
+        <p className="mt-1 text-sm text-slate-body">
+          {selectedQuiz.passage}
+          {selectedQuiz.lastUpdated && ` · last answer ${formatWhen(selectedQuiz.lastUpdated)}`}
+        </p>
 
-        {/* Results Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-sky-tint-1 p-4 rounded-xl text-center border border-mist/50">
-            <div className="text-2xl font-heading font-bold text-brand-blue mb-1">{selectedQuiz.totalParticipants || 0}</div>
-            <div className="text-xs font-medium text-slate-body">Total Participants</div>
-          </div>
-          <div className="bg-green-50 p-4 rounded-xl text-center border border-green-100">
-            <div className="text-2xl font-heading font-bold text-green-700 mb-1">
-              {selectedQuiz.results.length > 0 
-                ? Math.round(selectedQuiz.results.reduce((acc, result) => acc + (result.score / result.total), 0) / selectedQuiz.results.length * 100)
-                : 0}%
+        <dl className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white p-4 md:p-6">
+          {stats.map((st) => (
+            <div key={st.label}>
+              <dd className="font-heading text-2xl md:text-3xl font-bold leading-none text-ink">{st.value}</dd>
+              <dt className="mt-1 text-sm text-slate-body">{st.label}</dt>
             </div>
-            <div className="text-xs font-medium text-green-800/70">Average Score</div>
-          </div>
-          <div className="bg-sky-tint-2 p-4 rounded-xl text-center border border-mist/50">
-            <div className="text-sm font-heading font-bold text-brand-violet mb-1 flex items-center justify-center h-8">
-              {selectedQuiz.lastUpdated ? formatDate(selectedQuiz.lastUpdated) : 'N/A'}
-            </div>
-            <div className="text-xs font-medium text-slate-body">Last Updated</div>
-          </div>
-        </div>
+          ))}
+        </dl>
 
-        {/* Participant Results */}
-        <div>
-          <h4 className="font-heading font-semibold text-ink mb-4">Participant Results</h4>
-          {selectedQuiz.results.length === 0 ? (
-            <div className="text-center py-12 text-slate-body">
-              <BarChart3 className="w-12 h-12 text-mist mx-auto mb-3" />
-              <p className="font-medium">No results yet</p>
-              <p className="text-sm mt-1">Participants' results will appear here as they complete the quiz</p>
-            </div>
-          ) : (
-            <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
-              {selectedQuiz.results.map((result, index) => (
-                <div key={result.id || index} className="border border-mist rounded-xl p-4 bg-white transition-colors hover:border-brand-blue/30">
-                  <div className="flex justify-between items-center">
-                    <div className="flex-1">
-                      <h5 className="font-heading font-semibold text-ink">{result.userName}</h5>
-                      <div className="text-sm text-slate-body mt-1">
-                        Score: {result.score}/{result.total} ({Math.round((result.score / result.total) * 100)}%)
-                      </div>
-                      <div className="text-xs text-slate-body/70 mt-1">
-                        Completed: {formatDate(result.timestamp)}
-                        {result.timeTaken && ` • Time: ${Math.floor(result.timeTaken / 60)}m ${result.timeTaken % 60}s`}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className={`text-lg font-heading font-bold ${
-                        (result.score / result.total) >= 0.7 ? 'text-green-600' : 
-                        (result.score / result.total) >= 0.5 ? 'text-yellow-600' : 'text-red-600'
-                      }`}>
-                        {Math.round((result.score / result.total) * 100)}%
-                      </div>
-                      <div className="text-xs font-medium text-slate-body mt-1">
-                        {result.score}/{result.total} pts
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Progress Bar */}
-                  <div className="mt-3">
-                    <div className="w-full bg-mist rounded-full h-1.5">
-                      <div 
-                        className={`h-1.5 rounded-full ${
-                          (result.score / result.total) >= 0.7 ? 'bg-green-500' : 
-                          (result.score / result.total) >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'
-                        }`}
-                        style={{ width: `${(result.score / result.total) * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
+        {rows.length === 0 ? (
+          <div className="mt-8 max-w-prose">
+            <p className="text-xl font-semibold text-ink">No results yet</p>
+            <p className="mt-2 text-base leading-relaxed text-slate-body">
+              Results appear here as people finish the quiz.
+            </p>
+          </div>
+        ) : (
+          <>
+            <h4 className="mt-6 mb-2 text-sm font-semibold text-slate-body">Ranked by score</h4>
+            <ol className="rounded-2xl bg-white">
+              {rows.map((r, i) => (
+                <li
+                  key={r.id || i}
+                  className="relative flex min-h-[56px] items-center gap-3 px-4 py-3 before:absolute before:top-0 before:left-11 before:right-0 before:h-px before:bg-ink/[0.07] first:before:hidden"
+                >
+                  <span className="w-5 text-sm font-bold text-slate-body">{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-base font-semibold text-ink">{r.userName}</span>
+                    <span className="block text-sm text-slate-body">
+                      {formatDay(r.timestamp)}
+                      {r.timeTaken ? ` · ${formatTime(r.timeTaken)}` : ''}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block text-base font-bold text-ink">
+                      {r.score}/{r.total}
+                    </span>
+                    <span className="block text-sm text-slate-body">{Math.round((r.score / r.total) * 100)}%</span>
+                  </span>
+                </li>
               ))}
-            </div>
-          )}
-        </div>
+            </ol>
+          </>
+        )}
+        <button type="button" onClick={refreshResults} className={`${linkBtn} mt-4`}>
+          Refresh results
+        </button>
       </div>
     );
   }
 
-  // List View
-  return (
-    <div className="card bg-white border border-mist rounded-2xl p-6 shadow-sm">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-xl font-heading font-bold text-ink">Your Quiz History</h3>
+  // The list
+  if (quizHistory.length === 0) {
+    return (
+      <div className="max-w-prose">
+        <p className="text-xl font-semibold text-ink">No quizzes yet</p>
+        <p className="mt-2 text-base leading-relaxed text-slate-body">
+          Quizzes you share appear here, with their results.
+        </p>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close quiz history"
-            className="text-slate-body hover:text-ink transition-colors p-1.5 rounded-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            className="mt-6 inline-flex min-h-[48px] items-center rounded-2xl bg-ink px-6 text-base font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
           >
-            <X className="w-5 h-5" />
+            Write your first quiz
           </button>
         )}
       </div>
+    );
+  }
 
-      {quizHistory.length === 0 ? (
-        <div className="text-center py-12 text-slate-body border-2 border-dashed border-mist rounded-xl">
-          <BookOpen className="w-12 h-12 text-mist mx-auto mb-3" />
-          <p className="font-medium">No quiz history yet</p>
-          <p className="text-sm mt-1">Your recently created quizzes will appear here</p>
-        </div>
-      ) : (
-        <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
-          {quizHistory.map((quiz, index) => (
-            <div
+  return (
+    <div className="w-full max-w-4xl mx-auto">
+      <h3 className="mb-2 text-sm font-semibold text-slate-body">
+        {quizHistory.length} {quizHistory.length === 1 ? 'quiz' : 'quizzes'} · newest first
+      </h3>
+      <ul className="rounded-2xl bg-white">
+        {quizHistory.map((quiz) => {
+          const open = openId === quiz.id;
+          const took = quiz.results?.length || 0;
+          const panelId = `quiz-actions-${quiz.id}`;
+          return (
+            <li
               key={quiz.id}
-              className="border border-mist rounded-xl p-4 hover:border-brand-blue/30 transition-colors bg-white group"
+              className="relative before:absolute before:top-0 before:left-4 before:right-0 before:h-px before:bg-ink/[0.07] first:before:hidden"
             >
-              <div className="flex justify-between items-start mb-3">
-                <div className="flex-1">
-                  <h4 className="font-heading font-semibold text-ink group-hover:text-brand-blue transition-colors">{quiz.title}</h4>
-                  <p className="text-sm text-slate-body mt-1">
-                    {quiz.passage} • {quiz.questions.length} questions
-                  </p>
-                  <p className="text-xs text-slate-body/70 mt-2">
-                    Created {formatDate(quiz.createdAt)}
-                    {quiz.lastUpdated && ` • Updated ${formatDate(quiz.lastUpdated)}`}
-                  </p>
-                </div>
-                <span className="bg-sky-tint-1 text-brand-blue font-medium text-xs px-2.5 py-1 rounded-full">
-                  #{index + 1}
+              <button
+                type="button"
+                onClick={() => setOpenId(open ? null : quiz.id)}
+                aria-expanded={open}
+                aria-controls={panelId}
+                className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-base font-semibold text-ink">{quiz.title}</span>
+                  <span className="block text-sm text-slate-body">
+                    {quiz.passage} · {quiz.questions.length} {quiz.questions.length === 1 ? 'question' : 'questions'} · {took} took it
+                  </span>
+                  <span className="block text-xs text-slate-body">{formatDay(quiz.createdAt)}</span>
                 </span>
-              </div>
-              
-              {/* Quiz Stats */}
-              <div className="flex items-center justify-between mb-4 border-t border-mist/50 pt-3">
-                <div className="flex space-x-4 text-sm text-slate-body font-medium">
-                  <span className="flex items-center"><Users className="w-4 h-4 mr-1.5 text-brand-blue" /> {quiz.totalParticipants || 0}</span>
-                  <span className="flex items-center"><BarChart3 className="w-4 h-4 mr-1.5 text-brand-violet" /> {quiz.results?.length || 0}</span>
+                <ChevronDown
+                  className={`w-4 h-4 shrink-0 text-slate-body transition-transform duration-200 ease-in-out ${open ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {open && (
+                <div id={panelId} className="animate-rise-in motion-reduce:animate-none px-4 pb-3">
+                  <button
+                    type="button"
+                    onClick={() => viewResults(quiz)}
+                    disabled={took === 0}
+                    className="w-full min-h-[48px] rounded-2xl bg-ink text-base font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-60"
+                  >
+                    {took === 0 ? 'Nobody has taken this yet' : `See results (${took})`}
+                  </button>
+                  <div className="mt-1 flex flex-col items-start">
+                    <button type="button" onClick={() => onSelectQuiz(quiz)} className={linkBtn}>
+                      Use again as a new draft
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(quiz.shareLink);
+                          setCopiedId(quiz.id);
+                          setTimeout(() => setCopiedId((id) => (id === quiz.id ? null : id)), 1400);
+                        } catch (err) {
+                          toast.error('Could not copy link. Please copy it manually.');
+                        }
+                      }}
+                      className={linkBtn}
+                    >
+                      {copiedId === quiz.id && <Check className="w-4 h-4 text-emerald-700 animate-pop-in motion-reduce:animate-none" aria-hidden="true" />}
+                      <span aria-live="polite">{copiedId === quiz.id ? 'Link copied' : 'Copy share link'}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-              
-              {/* Action Buttons */}
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="primary"
-                  onClick={() => viewResults(quiz)}
-                  className="text-xs px-3 py-1.5 h-auto flex-1 sm:flex-none justify-center"
-                  disabled={!quiz.results || quiz.results.length === 0}
-                >
-                  <BarChart3 className="w-3.5 h-3.5 mr-1.5" />
-                  <span>Results</span>
-                  {quiz.results?.length > 0 && (
-                    <span className="ml-1.5 bg-white/20 text-white text-[10px] px-1.5 rounded-full">
-                      {quiz.results.length}
-                    </span>
-                  )}
-                </Button>
-                
-                <Button
-                  variant="secondary"
-                  onClick={() => onSelectQuiz(quiz)}
-                  className="text-xs px-3 py-1.5 h-auto flex-1 sm:flex-none justify-center"
-                >
-                  <PlayCircle className="w-3.5 h-3.5 mr-1.5" />
-                  <span>Use Again</span>
-                </Button>
-                
-                <Button
-                  variant="ghost"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    try {
-                      await navigator.clipboard.writeText(quiz.shareLink);
-                      setCopiedId(quiz.id);
-                      setTimeout(() => setCopiedId((id) => (id === quiz.id ? null : id)), 1400);
-                    } catch (err) {
-                      toast.error('Could not copy link. Please copy it manually.');
-                    }
-                  }}
-                  className="text-xs px-3 py-1.5 h-auto flex-1 sm:flex-none justify-center text-slate-body hover:bg-sky-tint-1 hover:text-brand-blue border border-mist"
-                >
-                  <MorphIcon
-                    className="mr-1.5"
-                    show={copiedId === quiz.id}
-                    on={<Check className="w-3.5 h-3.5 text-emerald-600" />}
-                    off={<Copy className="w-3.5 h-3.5" />}
-                  />
-                  <span aria-live="polite">{copiedId === quiz.id ? 'Copied' : 'Copy Link'}</span>
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 };
