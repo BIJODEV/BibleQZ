@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Trash2, Check } from 'lucide-react';
 import Input from '../UI/Input';
 import { useSlidingIndicator } from '../UI/motion';
@@ -16,6 +16,7 @@ const QuestionCard = ({
   motionClass = '',
 }) => {
   const activeCount = question.numberOfOptions || 4;
+  const [showExplanation, setShowExplanation] = useState(false);
   const counter = useSlidingIndicator(activeCount);
   const questionTextId = `question-text-${question.id}`;
   const explanationId = `question-explanation-${question.id}`;
@@ -40,8 +41,8 @@ const QuestionCard = ({
         )}
       </div>
 
-      <div className="mt-4">
-        <label htmlFor={questionTextId} className="block text-base font-semibold text-ink mb-2">
+      <div className="mt-3">
+        <label htmlFor={questionTextId} className="block text-sm font-semibold text-ink mb-1">
           Question
         </label>
         <Input
@@ -49,7 +50,6 @@ const QuestionCard = ({
           id={questionTextId}
           value={question.question}
           onChange={(e) => onUpdate({ question: e.target.value })}
-          className="!text-base"
           rows={2}
           placeholder="e.g., Who came to Jesus by night?"
           required
@@ -58,8 +58,8 @@ const QuestionCard = ({
 
       <fieldset className="mt-4">
         <legend className="sr-only">Options for question {index + 1}, with the right one marked</legend>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-base font-semibold text-ink" aria-hidden="true">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-ink" aria-hidden="true">
             Options
           </p>
           <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ const QuestionCard = ({
           </div>
         </div>
 
-        <div className="mt-4 space-y-2 stagger-in">
+        <div className="mt-2 space-y-2 stagger-in">
           {question.options.slice(0, activeCount).map((option, optionIndex) => {
             const letter = LETTERS[optionIndex];
             const optionInputId = `question-${question.id}-option-${optionIndex}`;
@@ -99,11 +99,9 @@ const QuestionCard = ({
             return (
               <div
                 key={optionIndex}
-                className={`flex items-center gap-2 rounded-xl py-1 pl-3 pr-1 transition-colors duration-200 ${
-                  isCorrect ? 'bg-emerald-50' : 'bg-paper-tone'
-                }`}
+                className="flex items-center gap-2"
               >
-                <span aria-hidden="true" className="w-4 flex-shrink-0 text-base font-bold text-ink/70">
+                <span aria-hidden="true" className="w-4 flex-shrink-0 text-sm font-bold text-ink/70">
                   {letter}
                 </span>
                 <label htmlFor={optionInputId} className="sr-only">
@@ -114,7 +112,7 @@ const QuestionCard = ({
                   type="text"
                   value={option}
                   onChange={(e) => onOptionUpdate(optionIndex, e.target.value)}
-                  className="min-h-[48px] !text-base"
+                  className="flex-1 !min-h-[44px] !py-2"
                   placeholder={`Option ${letter}`}
                 />
                 {/* One clear control for the right answer: an empty ring until chosen, then a green tick. */}
@@ -144,27 +142,36 @@ const QuestionCard = ({
             );
           })}
         </div>
-        <p className="mt-3 text-sm text-ink/75" aria-live="polite">
+        <p className="mt-1 text-sm text-ink/75" aria-live="polite">
           {question.correctAnswer === null || question.correctAnswer === undefined
             ? 'Tap the circle beside the right answer.'
             : `Right answer: ${LETTERS[question.correctAnswer]}`}
         </p>
       </fieldset>
 
-      <div className="mt-4">
-        <label htmlFor={explanationId} className="block text-base font-semibold text-ink mb-2">
-          Explanation <span className="font-normal text-ink/70">(optional)</span>
-        </label>
-        <Input
-          as="textarea"
-          id={explanationId}
-          value={question.explanation}
-          onChange={(e) => onUpdate({ explanation: e.target.value })}
-          className="!text-base"
-          rows={2}
-          placeholder="Why this is the right answer, with the verse"
-        />
-      </div>
+      {showExplanation || question.explanation ? (
+        <div className="mt-2 animate-rise-in motion-reduce:animate-none">
+          <label htmlFor={explanationId} className="block text-sm font-semibold text-ink mb-1">
+            Explanation <span className="font-normal text-ink/70">(optional)</span>
+          </label>
+          <Input
+            as="textarea"
+            id={explanationId}
+            value={question.explanation}
+            onChange={(e) => onUpdate({ explanation: e.target.value })}
+            rows={2}
+            placeholder="Why this is the right answer, with the verse"
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowExplanation(true)}
+          className="mt-1 inline-flex min-h-[44px] items-center rounded-btn text-base font-medium text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+        >
+          + Add an explanation (optional)
+        </button>
+      )}
     </section>
   );
 };
