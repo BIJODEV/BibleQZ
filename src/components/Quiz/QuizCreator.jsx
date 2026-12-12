@@ -20,9 +20,9 @@ const MAX_QUESTIONS = 35;
 const WARNING_THRESHOLD = 30;
 
 const TABS = [
-  { id: 'create', label: 'Write the quiz' },
-  { id: 'results', label: 'Live results' },
-  { id: 'history', label: 'Your quizzes' },
+  { id: 'create', label: 'Write the quiz', short: 'Write' },
+  { id: 'results', label: 'Live results', short: 'Live results' },
+  { id: 'history', label: 'Your quizzes', short: 'Your quizzes' },
 ];
 
 const createEmptyQuestion = () => ({
@@ -60,6 +60,7 @@ const QuizCreator = () => {
   const [shareLink, setShareLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  const [showDescription, setShowDescription] = useState(false);
   const [announce, setAnnounce] = useState('');
   const saveButtonRef = useRef(null);
   const barButtonRef = useRef(null);
@@ -79,6 +80,12 @@ const QuizCreator = () => {
     initialTab === 'history' || initialTab === 'results' ? initialTab : 'create'
   );
   const [creatingQuiz, setCreatingQuiz] = useState(false);
+  // The fixed Create bar covers the foot of the page on phones; leave room so nothing hides under it.
+  useEffect(() => {
+    if (activeTab !== 'create') return undefined;
+    document.body.classList.add('pb-28', 'lg:pb-0');
+    return () => document.body.classList.remove('pb-28', 'lg:pb-0');
+  }, [activeTab]);
   const tabs = useSlidingIndicator(activeTab);
   // Questions added in this visit rise in; a removed one shrinks away before it leaves the list.
   const [addedIds, setAddedIds] = useState(() => new Set());
@@ -309,16 +316,16 @@ const QuizCreator = () => {
     <div className="bg-paper-tone text-ink">
       {/* Title band, with the workspace tabs dropping onto the paper below */}
       <section className="bg-night text-white">
-        <div className="container mx-auto px-4 pt-8 md:pt-16">
-          <h1 className="font-display text-4xl md:text-7xl leading-[1] tracking-[-0.02em]">Create a quiz</h1>
-          <p className="mt-2 md:mt-4 text-base md:text-xl leading-relaxed text-white/90 max-w-[52ch]">
+        <div className="container mx-auto px-4 pt-2 md:pt-16">
+          <h1 className="font-display text-3xl md:text-7xl leading-[1] tracking-[-0.02em]">Create a quiz</h1>
+          <p className="hidden md:block mt-4 text-xl leading-relaxed text-white/90 max-w-[52ch]">
             Write the questions, share one link with your group, and watch the answers arrive.
           </p>
           <div
             ref={tabs.containerRef}
             role="tablist"
             aria-label="Quiz creator workspace"
-            className="relative isolate mt-6 md:mt-10 flex gap-1 overflow-x-auto"
+            className="relative isolate mt-3 md:mt-10 flex gap-1 overflow-x-auto"
           >
             <span aria-hidden="true" className="rounded-t-2xl bg-paper-tone" style={tabs.indicatorStyle} />
             {TABS.map((t) => {
@@ -335,7 +342,8 @@ const QuizCreator = () => {
                     on ? `text-ink ${tabs.ready ? '' : 'bg-paper-tone'}` : 'text-white/80 hover:text-white hover:bg-white/10'
                   }`}
                 >
-                  {t.label}
+                  <span className="md:hidden">{t.short}</span>
+                  <span className="hidden md:inline">{t.label}</span>
                 </button>
               );
             })}
@@ -343,7 +351,7 @@ const QuizCreator = () => {
         </div>
       </section>
 
-      <div className={`container mx-auto px-4 py-6 md:py-14 ${activeTab === 'create' ? 'pb-28 lg:pb-14' : ''}`}>
+      <div className={`container mx-auto px-4 py-6 md:py-14 ${activeTab === 'create' ? 'pb-6 lg:pb-14' : ''}`}>
         {activeTab === 'create' && (
           <div className="grid gap-6 lg:gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-8 space-y-6">
@@ -387,6 +395,16 @@ const QuizCreator = () => {
                     />
                   </div>
                   <div className="md:col-span-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowDescription(true)}
+                      className={`md:hidden min-h-[44px] text-base font-medium text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-btn ${
+                        showDescription || quiz.description ? 'hidden' : ''
+                      }`}
+                    >
+                      + Add a description (optional)
+                    </button>
+                    <div className={showDescription || quiz.description ? '' : 'hidden md:block'}>
                     <label htmlFor="quiz-description" className={fieldLabel}>
                       Description <span className="font-normal text-ink/70">(optional)</span>
                     </label>
@@ -399,6 +417,7 @@ const QuizCreator = () => {
                       rows={3}
                       placeholder="Add any context or instructions for your group"
                     />
+                    </div>
                   </div>
                 </div>
               </section>
@@ -454,7 +473,10 @@ const QuizCreator = () => {
 
             {/* Ready to share */}
             <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4" aria-labelledby="quiz-share">
-              <div className={panel}>
+              <p className="sr-only" aria-live="polite">
+                {announce}
+              </p>
+              <div className={`${panel} hidden lg:block`}>
                 <h2 id="quiz-share" className="text-xl md:text-2xl font-semibold tracking-[-0.01em]">
                   {shareLink ? 'Your quiz is live' : 'Ready to share?'}
                 </h2>
@@ -483,9 +505,6 @@ const QuizCreator = () => {
                 </div>
 
                 <div className="hidden lg:block mt-6">{renderSaveButton(saveButtonRef)}</div>
-                <p className="sr-only" aria-live="polite">
-                  {announce}
-                </p>
                 {!shareLink && (
                   <p className="hidden lg:block mt-3 text-sm text-ink/75">
                     {ready ? 'Everything is in place.' : 'Anything still missing is listed above.'}
