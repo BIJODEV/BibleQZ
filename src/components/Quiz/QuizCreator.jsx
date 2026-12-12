@@ -11,6 +11,7 @@ import QuizHistory from './QuizHistory';
 import { useSlidingIndicator, EXIT_MS, prefersReducedMotion } from '../UI/motion';
 import MorphIcon from '../UI/MorphIcon';
 import Reveal from '../UI/Reveal';
+import { useHideChrome } from '../Layout/headerTone';
 
 // How long a success holds before the button settles back: long enough to feel, short enough not to wait on.
 const CONFIRM_HOLD_MS = 1400;
@@ -79,6 +80,8 @@ const QuizCreator = () => {
   const [activeTab, setActiveTab] = useState(
     initialTab === 'history' || initialTab === 'results' ? initialTab : 'create'
   );
+  // The editor has its own bottom bar on phones, so the main one steps aside.
+  useHideChrome({ nav: activeTab === 'create' });
   const [creatingQuiz, setCreatingQuiz] = useState(false);
   // The fixed Create bar covers the foot of the page on phones; leave room so nothing hides under it.
   useEffect(() => {

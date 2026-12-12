@@ -1,8 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, LogOut } from 'lucide-react';
+import { ArrowUpRight, LogOut } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { usePresence, stagger } from '../UI/motion';
 import { HeaderToneContext, ROUTE_TONES } from './headerTone';
 
 const NAV_LINKS = [
@@ -12,7 +11,7 @@ const NAV_LINKS = [
 
 const KYC_URL = 'https://knowurchurch.com';
 
-/* Colours for each tone. `solid` is the header once the page has scrolled (or the phone menu is open). */
+/* Colours for each tone. `solid` is the header once the page has scrolled. */
 const TONES = {
   overlay: {
     top: 'bg-transparent text-white',
@@ -47,13 +46,10 @@ const TONES = {
 TONES.paper = { ...TONES.light, top: 'bg-paper-tone text-ink', solid: 'bg-paper-tone text-ink' };
 
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [toggled, setToggled] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const menu = usePresence(isMenuOpen);
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
-  const { override } = useContext(HeaderToneContext);
+  const { override, headerHidden } = useContext(HeaderToneContext);
 
   const toneName = override || ROUTE_TONES[pathname.replace(/\/+$/, '') || '/'] || 'light';
   const tone = TONES[toneName];
@@ -65,21 +61,14 @@ const Header = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // A new page starts with the menu closed.
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [pathname]);
-
   const handleLogout = async () => {
     try {
       await logout();
-      setIsMenuOpen(false);
     } catch (err) {
       console.error('Failed to sign out:', err);
     }
   };
 
-  const solid = scrolled || isMenuOpen;
   const focus = `focus-visible:outline-none focus-visible:ring-2 ${tone.ring}`;
 
   const navLinkClass = ({ isActive }) =>
@@ -87,16 +76,11 @@ const Header = () => {
       isActive ? `${tone.active} underline decoration-2 underline-offset-[10px]` : tone.link
     }`;
 
-  const mobileLinkClass = ({ isActive }) =>
-    `block animate-rise-in motion-reduce:animate-none rounded-btn py-2 font-display text-2xl leading-tight ${focus} ${
-      isActive ? tone.active : tone.link
-    }`;
-
   const displayName = user?.displayName || user?.phoneNumber || user?.email || 'Leader';
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-colors duration-200 ease-out ${solid ? tone.solid : tone.top}`}
+      className={`sticky top-0 z-40 transition-colors duration-200 ease-out ${scrolled ? tone.solid : tone.top} ${headerHidden ? 'max-md:hidden' : ''}`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-14 md:h-[4.5rem] items-center justify-between gap-6">
@@ -146,85 +130,18 @@ const Header = () => {
             </Link>
           </nav>
 
-          {/* Phone menu button */}
-          <button
-            type="button"
-            className={`md:hidden -mr-2 p-2 rounded-btn ${focus}`}
-            onClick={() => {
-              setToggled(true);
-              setIsMenuOpen(!isMenuOpen);
-            }}
-            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-navigation"
-          >
-            <span
-              key={isMenuOpen ? 'close' : 'open'}
-              className={`block ${toggled ? 'animate-pop-in motion-reduce:animate-none' : ''}`}
+          {/* Phones navigate from the bottom bar; only signing out stays up here. */}
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={`md:hidden -mr-2 inline-flex min-h-[44px] items-center gap-1 rounded-btn px-2 text-sm font-medium ${tone.quiet} ${focus}`}
             >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </span>
-          </button>
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              Sign out
+            </button>
+          )}
         </div>
-
-        {/* Phone menu */}
-        {menu.mounted && (
-          <nav
-            id="mobile-navigation"
-            aria-label="Mobile navigation"
-            className={`md:hidden absolute inset-x-0 top-full px-4 pb-6 pt-2 origin-top motion-reduce:animate-none ${tone.solid} ${
-              menu.leaving ? 'animate-shrink-out pointer-events-none' : 'animate-drop-in'
-            }`}
-          >
-            {[{ to: '/', label: 'Home', end: true }, ...NAV_LINKS].map((link, i) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                style={stagger(i, 40)}
-                className={mobileLinkClass}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {link.label}
-              </NavLink>
-            ))}
-            <a
-              href={KYC_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={stagger(3, 40)}
-              onClick={() => setIsMenuOpen(false)}
-              className={`flex items-center gap-2 animate-rise-in motion-reduce:animate-none rounded-btn py-3 text-base font-medium ${tone.quiet} ${focus}`}
-            >
-              Know Your Church
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-
-            <div
-              className="mt-4 flex flex-wrap items-center gap-4 animate-rise-in motion-reduce:animate-none"
-              style={stagger(4, 40)}
-            >
-              <Link
-                to="/create"
-                onClick={() => setIsMenuOpen(false)}
-                className={`inline-flex min-h-[48px] items-center rounded-full px-7 text-base font-semibold ${tone.button} ${focus}`}
-              >
-                Create a quiz
-              </Link>
-              {user && (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className={`inline-flex items-center gap-1.5 rounded-btn py-2 text-base font-medium ${tone.quiet} ${focus}`}
-                >
-                  <LogOut className="w-4 h-4" aria-hidden="true" />
-                  Sign out
-                </button>
-              )}
-            </div>
-          </nav>
-        )}
       </div>
     </header>
   );

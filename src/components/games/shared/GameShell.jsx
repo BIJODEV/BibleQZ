@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowLeft, Check, X } from 'lucide-react';
-import { useHeaderTone } from '../../Layout/headerTone';
+import { useHeaderTone, useHideChrome } from '../../Layout/headerTone';
 import { AnimatedNumber, FLIGHT_MS, useScoreFlights } from './ScoreFlight';
 import { useRevealFrom } from '../../UI/motion';
 
@@ -57,10 +57,12 @@ const GameShell = ({
   tone = 'dark',
   focus = false, // an answer is showing: quieten the frame so the stage is the loud thing
   finishing = false, // the last answer is in: only the score stays lit while it settles
+  setup = false, // the screen before the game draws its own top row on phones
   children,
 }) => {
   const dark = tone === 'dark';
   useHeaderTone(dark ? 'dark' : 'paper');
+  useHideChrome({ nav: true, header: true });
   const pct = progress && progress.total ? Math.round((progress.current / progress.total) * 100) : null;
   const flights = useScoreFlights(
     teamMode ? { teamA: teams?.teamA ?? 0, teamB: teams?.teamB ?? 0 } : score != null ? { solo: score } : {},
@@ -68,8 +70,8 @@ const GameShell = ({
   );
 
   return (
-    <section className={`${dark ? 'bg-night text-white' : 'bg-paper-tone text-ink'} min-h-[calc(100svh-4.5rem)] flex flex-col`}>
-      <div className="container mx-auto px-4 pt-5 md:pt-7">
+    <section className={`${dark ? 'bg-night text-white' : 'bg-paper-tone text-ink'} min-h-[100svh] md:min-h-[calc(100svh-4.5rem)] flex flex-col`}>
+      <div className={`container mx-auto px-4 pt-3 md:pt-7 ${setup ? 'max-md:hidden' : ''}`}>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div
             className={`flex items-center gap-4 min-w-0 transition-opacity duration-300 ease-in-out ${

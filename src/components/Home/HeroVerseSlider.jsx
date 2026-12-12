@@ -89,18 +89,17 @@ const splitAfter = (after) => {
   return [m[1], m[2]];
 };
 
-const usePrefersReducedMotion = () => {
-  const query = '(prefers-reduced-motion: reduce)';
+const useMediaQuery = (query) => {
   const get = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(query).matches;
-  const [reduced, setReduced] = useState(get);
+  const [matches, setMatches] = useState(get);
   useEffect(() => {
     if (!window.matchMedia) return undefined;
     const mql = window.matchMedia(query);
-    const onChange = () => setReduced(mql.matches);
+    const onChange = () => setMatches(mql.matches);
     mql.addEventListener?.('change', onChange);
     return () => mql.removeEventListener?.('change', onChange);
-  }, []);
-  return reduced;
+  }, [query]);
+  return matches;
 };
 
 const HeroVerseSlider = ({ user }) => {
@@ -112,7 +111,9 @@ const HeroVerseSlider = ({ user }) => {
   const [tabHidden, setTabHidden] = useState(false);
   const [answers, setAnswers] = useState({});
   const [mounted, setMounted] = useState(() => new Set([0, 1]));
-  const reduced = usePrefersReducedMotion();
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  // On phones there is no pause button, so the verses change only by swiping or tapping a dot.
+  const isPhone = useMediaQuery('(max-width: 767px)');
   const touchX = useRef(null);
 
   const paused = userPaused || hovering || keyboardFocus || tabHidden || reduced;
@@ -175,10 +176,11 @@ const HeroVerseSlider = ({ user }) => {
   const current = VERSES[index];
 
   return (
+    <>
     <section
       aria-roledescription="carousel"
       aria-label="Bible verses, each shown in the place it was spoken"
-      className="relative isolate -mt-[4.5rem] overflow-hidden bg-night text-white"
+      className="relative isolate -mt-14 md:-mt-[4.5rem] overflow-hidden bg-night text-white"
       onFocus={onFocus}
       onBlur={onBlur}
       onKeyDown={onKeyDown}
@@ -216,7 +218,7 @@ const HeroVerseSlider = ({ user }) => {
         <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-night/75 to-transparent" />
       </div>
 
-      <div className="container mx-auto px-4 flex flex-col justify-end min-h-[100svh] pt-[calc(4.5rem+5rem)] pb-8 md:pb-10">
+      <div className="container mx-auto px-4 flex flex-col md:justify-end min-h-[calc(100svh-4rem)] md:min-h-[100svh] pt-[5.5rem] md:pt-[calc(4.5rem+5rem)] pb-2 md:pb-10">
         {/* Slides: stacked in one grid cell so the block keeps the tallest verse's height */}
         {/* Hovering the verse itself (not the whole wallpaper) pauses the timer while someone reads or answers */}
         <div className="grid max-w-3xl" onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}>
@@ -261,15 +263,16 @@ const HeroVerseSlider = ({ user }) => {
                   {splitAfter(v.after)[1]}
                   <span aria-hidden="true">&rdquo;</span>
                 </blockquote>
-                <p className="mt-4 text-base md:text-lg text-white/85">
+                <p className="mt-2 md:mt-4 text-sm md:text-lg text-white/85">
                   <cite className="not-italic font-semibold text-white">{v.reference}</cite>
                   <span aria-hidden="true"> · </span>
-                  <span>{v.place}</span>
+                  <span className="max-md:hidden">{v.place}</span>
+                  <span className="md:hidden">{answered ? 'swipe for the next verse' : 'tap the missing word'}</span>
                 </p>
 
                 {/* Finish the verse */}
-                <div className="mt-6" role="group" aria-label={`Finish the verse: ${v.reference}`}>
-                  <p className="text-base text-white/85 mb-3">Finish the verse</p>
+                <div className="mt-4 md:mt-6" role="group" aria-label={`Finish the verse: ${v.reference}`}>
+                  <p className="text-base text-white/85 mb-3 max-md:sr-only">Finish the verse</p>
                   <div className="flex flex-wrap gap-2">
                     {v.options.map((opt) => {
                       const isAnswer = opt === v.answer;
@@ -316,27 +319,27 @@ const HeroVerseSlider = ({ user }) => {
         </div>
 
         {/* Title, actions and controls */}
-        <div className="mt-8 md:mt-12 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="mt-auto pt-4 md:mt-12 md:pt-0 grid gap-2 md:gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <h1 className="text-[1.625rem] md:text-[2rem] font-semibold leading-tight max-w-[26ch]">
+            <h1 className="text-2xl md:text-[2rem] font-semibold leading-tight max-w-[26ch]">
               BibleQ: Bible quizzes your group answers from one link
             </h1>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Button as={Link} to="/create" size="lg" className="min-h-[48px] !shadow-none">
+            <div className="mt-4 md:mt-5 flex flex-col md:flex-row md:flex-wrap gap-3">
+              <Button as={Link} to="/create" size="lg" className="min-h-[52px] md:min-h-[48px] !shadow-none">
                 {user ? 'Create a quiz' : 'Create a free quiz'}
               </Button>
-              <Button as={Link} to="/games" variant="outline-inverse" size="lg" className="min-h-[48px] !shadow-none">
+              <Button as={Link} to="/games" variant="outline-inverse" size="lg" className="min-h-[48px] !shadow-none max-md:!hidden">
                 Play Bible games
               </Button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 md:gap-2">
+          <div className="flex items-center justify-center md:justify-start md:gap-2">
             <button
               type="button"
               onClick={() => goTo(index - 1)}
               aria-label="Previous verse"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-full text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="w-11 h-11 hidden md:inline-flex items-center justify-center rounded-full text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -349,16 +352,16 @@ const HeroVerseSlider = ({ user }) => {
                   onClick={() => goTo(i)}
                   aria-label={`Show ${v.reference}`}
                   aria-current={i === index ? 'true' : undefined}
-                  className="group px-1 py-4 focus-visible:outline-none"
+                  className="group px-1 py-5 md:py-4 focus-visible:outline-none"
                 >
-                  <span className="block h-1 w-7 md:w-10 rounded-full bg-white/30 overflow-hidden group-hover:bg-white/50 group-focus-visible:ring-2 group-focus-visible:ring-white">
-                    {i < index && <span className="block h-full w-full bg-white" />}
+                  <span className={`block h-1 ${i === index ? 'w-6' : 'w-4'} md:w-10 rounded-full bg-white/30 overflow-hidden group-hover:bg-white/50 group-focus-visible:ring-2 group-focus-visible:ring-white`}>
+                    {i < index && <span className="block h-full w-full bg-white max-md:hidden" />}
                     {i === index && (
                       <span
                         key={`fill-${index}`}
                         className="block h-full w-full bg-white origin-left"
                         style={
-                          reduced
+                          reduced || isPhone
                             ? undefined
                             : {
                                 animation: `verse-progress ${SLIDE_MS}ms linear forwards`,
@@ -379,7 +382,7 @@ const HeroVerseSlider = ({ user }) => {
               type="button"
               onClick={() => goTo(index + 1)}
               aria-label="Next verse"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-full text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="w-11 h-11 hidden md:inline-flex items-center justify-center rounded-full text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -388,7 +391,7 @@ const HeroVerseSlider = ({ user }) => {
                 type="button"
                 onClick={() => setUserPaused((p) => !p)}
                 aria-label={userPaused ? 'Play verses' : 'Pause verses'}
-                className="w-11 h-11 inline-flex items-center justify-center rounded-full text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="w-11 h-11 hidden md:inline-flex items-center justify-center rounded-full text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {userPaused ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
               </button>
@@ -396,7 +399,7 @@ const HeroVerseSlider = ({ user }) => {
           </div>
         </div>
 
-        <p className="mt-6 text-[13px] text-white/70">
+        <p className="mt-6 text-[13px] text-white/70 max-md:hidden">
           Photograph:{' '}
           <a
             href={current.source}
@@ -410,6 +413,20 @@ const HeroVerseSlider = ({ user }) => {
         </p>
       </div>
     </section>
+    {/* On phones the credit sits under the picture, leaving the first screen to the verse and the button. */}
+    <p className="bg-night px-4 py-3 text-[13px] text-white/70 md:hidden">
+          Photograph:{' '}
+          <a
+            href={current.source}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 decoration-white/40 hover:text-white"
+          >
+            {current.place}, Matson Collection, c. 1898–1946
+          </a>
+          . Public domain, via Wikimedia Commons.
+    </p>
+    </>
   );
 };
 

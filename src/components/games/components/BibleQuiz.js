@@ -183,7 +183,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
         {isMalayalam ? (
           <p className="mt-10 text-base text-ink/80">Malayalam has {malayalamQuestions.length} questions on the whole Bible.</p>
         ) : (
-          <ChoiceGroup label="Questions from">
+          <ChoiceGroup label="Questions from" layout="rows">
             {QUIZ_TYPES.map((t) => (
               <Choice
                 key={t.id}
@@ -194,23 +194,25 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
                   setSelectedBook('');
                 }}
               >
-                <span className="block text-lg font-semibold">{t.name}</span>
-                <span className={`block text-sm ${quizType === t.id ? 'text-white/85' : 'text-ink/70'}`}>{t.detail}</span>
+                <span className="flex items-center justify-between gap-3 md:block">
+                  <span className="block text-base md:text-lg font-semibold">{t.name}</span>
+                  <span className={`block text-[13px] md:text-sm ${quizType === t.id ? 'text-white/85' : 'text-ink/70'}`}>{t.detail}</span>
+                </span>
               </Choice>
             ))}
           </ChoiceGroup>
         )}
 
         {!isMalayalam && books.length > 0 && (
-          <div className="mt-8">
-            <label htmlFor="quiz-book" className="text-lg font-semibold text-ink">
+          <div className="mt-6 md:mt-8">
+            <label htmlFor="quiz-book" className="text-[13px] font-semibold text-ink/75 md:text-lg md:text-ink">
               Book
             </label>
             <select
               id="quiz-book"
               value={selectedBook}
               onChange={(e) => setSelectedBook(e.target.value)}
-              className="mt-3 block w-full sm:w-80 min-h-[48px] rounded-2xl bg-white px-4 text-base text-ink border-0 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+              className="mt-2 md:mt-3 block w-full sm:w-80 min-h-[48px] rounded-2xl bg-white px-4 text-base text-ink border-0 focus:outline-none focus:ring-2 focus:ring-brand-blue"
             >
               <option value="">
                 All books ({quizType === 'old' ? oldTestamentQuestions.length : newTestamentQuestions.length} questions)
@@ -224,7 +226,7 @@ const BibleQuiz = ({ onBack, teamMode, teams, setTeams, currentTeam, setCurrentT
           </div>
         )}
 
-        <ChoiceGroup label="How many questions" hint={`${available} available with these choices.`}>
+        <ChoiceGroup label="How many questions" layout="grid" hint={`${available} available with these choices.`}>
           {QUESTION_OPTIONS.map((n) => (
             <Choice key={n} selected={questionCount === n} onClick={() => setQuestionCount(n)}>
               <span className="text-lg font-semibold tabular-nums">{n}</span>

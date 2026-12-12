@@ -9,11 +9,24 @@ import { createContext, useContext, useEffect, useState } from 'react';
  * Routes set a default (see Header); a screen that differs from its route's default
  * (a game's light setup screen) calls useHeaderTone while it is shown.
  */
-export const HeaderToneContext = createContext({ override: null, setOverride: () => {} });
+export const HeaderToneContext = createContext({
+  override: null,
+  setOverride: () => {},
+  navHidden: false,
+  headerHidden: false,
+  setHidden: () => {},
+});
 
 export const HeaderToneProvider = ({ children }) => {
   const [override, setOverride] = useState(null);
-  return <HeaderToneContext.Provider value={{ override, setOverride }}>{children}</HeaderToneContext.Provider>;
+  const [hidden, setHidden] = useState({ nav: false, header: false });
+  return (
+    <HeaderToneContext.Provider
+      value={{ override, setOverride, navHidden: hidden.nav, headerHidden: hidden.header, setHidden }}
+    >
+      {children}
+    </HeaderToneContext.Provider>
+  );
 };
 
 export const useHeaderTone = (tone) => {
@@ -22,6 +35,15 @@ export const useHeaderTone = (tone) => {
     setOverride(tone);
     return () => setOverride(null);
   }, [tone, setOverride]);
+};
+
+/* On phones, lets a screen take the space of the bottom bar and, for games, the header too. */
+export const useHideChrome = ({ nav = false, header = false }) => {
+  const { setHidden } = useContext(HeaderToneContext);
+  useEffect(() => {
+    setHidden({ nav, header });
+    return () => setHidden({ nav: false, header: false });
+  }, [nav, header, setHidden]);
 };
 
 export const ROUTE_TONES = {

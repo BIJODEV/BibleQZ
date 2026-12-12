@@ -6,6 +6,7 @@ import MetaTags from './components/SEO/MetaTags';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
+import BottomNav from './components/Layout/BottomNav';
 import { HeaderToneProvider } from './components/Layout/headerTone';
 import Contact from './components/Layout/Contact';
 import Home from './pages/Home';
@@ -52,6 +53,7 @@ function App() {
                 </Routes>
               </main>
               <Footer />
+              <BottomNav />
             </div>
             </HeaderToneProvider>
           </Router>

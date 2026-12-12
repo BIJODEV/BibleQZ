@@ -1,6 +1,8 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useSlidingIndicator } from '../../UI/motion';
-import GameShell, { TEAM_STYLES } from './GameShell';
+import GameShell, { TEAM_STYLES, TeamScoreboard } from './GameShell';
 import { AnimatedNumber, CountUpText } from './ScoreFlight';
 
 const PHOTO = (id, w) => `${process.env.PUBLIC_URL}/verses/${id}-${w}.webp`;
@@ -9,22 +11,33 @@ const PHOTO = (id, w) => `${process.env.PUBLIC_URL}/verses/${id}-${w}.webp`;
    One highlight slides to the chosen option (see useSlidingIndicator). */
 const ChoiceContext = createContext({ ready: false });
 
-export const ChoiceGroup = ({ label, children, hint }) => {
+const PHONE_LAYOUTS = {
+  segmented: 'max-md:grid max-md:grid-cols-2 max-md:gap-1 max-md:rounded-2xl max-md:bg-ink/[0.06] max-md:p-1',
+  rows: 'max-md:flex-col max-md:flex-nowrap max-md:gap-0 max-md:rounded-2xl max-md:bg-white max-md:p-1',
+  grid: 'max-md:grid max-md:grid-cols-6 max-md:gap-2',
+};
+const PHONE_CHOICES = {
+  segmented: 'max-md:rounded-xl max-md:px-2 max-md:text-center',
+  rows: 'max-md:w-full max-md:flex-none max-md:rounded-xl max-md:px-3',
+  grid: 'max-md:px-0 max-md:text-center',
+};
+
+export const ChoiceGroup = ({ label, children, hint, layout }) => {
   const slider = useSlidingIndicator();
   return (
-    <fieldset className="mt-10">
-      <legend className="text-lg font-semibold text-ink">{label}</legend>
-      {hint && <p className="mt-1 text-base text-ink/75">{hint}</p>}
-      <div ref={slider.containerRef} className="relative isolate mt-4 flex flex-wrap gap-2.5">
-        <span aria-hidden="true" className="z-[1] rounded-2xl bg-brand-blue" style={slider.indicatorStyle} />
-        <ChoiceContext.Provider value={{ ready: slider.ready }}>{children}</ChoiceContext.Provider>
+    <fieldset className="mt-6 first-of-type:max-md:mt-0 md:mt-10">
+      <legend className="text-[13px] font-semibold text-ink/75 md:text-lg md:text-ink">{label}</legend>
+      {hint && <p className="mt-1 text-base text-ink/75 max-md:hidden">{hint}</p>}
+      <div ref={slider.containerRef} className={`relative isolate mt-2 flex flex-wrap gap-2 md:mt-4 md:gap-2.5 ${PHONE_LAYOUTS[layout] || ''}`}>
+        <span aria-hidden="true" className={`z-[1] rounded-2xl bg-brand-blue ${layout && layout !== 'grid' ? 'max-md:rounded-xl' : ''}`} style={slider.indicatorStyle} />
+        <ChoiceContext.Provider value={{ ready: slider.ready, layout }}>{children}</ChoiceContext.Provider>
       </div>
     </fieldset>
   );
 };
 
 export const Choice = ({ selected, onClick, children, wide, lang }) => {
-  const { ready } = useContext(ChoiceContext);
+  const { ready, layout } = useContext(ChoiceContext);
   return (
     <button
       type="button"
@@ -33,12 +46,14 @@ export const Choice = ({ selected, onClick, children, wide, lang }) => {
       lang={lang}
       className={`group relative min-h-[48px] rounded-2xl px-5 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
         wide ? 'flex-1 min-w-[12rem]' : ''
-      } ${selected ? 'text-white' : 'text-ink'}`}
+      } ${selected ? 'text-white' : 'text-ink'} ${PHONE_CHOICES[layout] || ''}`}
     >
       <span
         aria-hidden="true"
         className={`absolute inset-0 rounded-2xl transition-colors duration-200 ${
           selected && !ready ? 'bg-brand-blue' : 'bg-white group-hover:bg-sky-tint-1'
+        } ${layout === 'segmented' ? 'max-md:rounded-xl' : ''} ${
+          layout === 'segmented' && !(selected && !ready) ? 'max-md:bg-transparent' : ''
         }`}
       />
       <span className="relative z-[2] block">{children}</span>
@@ -48,18 +63,68 @@ export const Choice = ({ selected, onClick, children, wide, lang }) => {
 
 /* English / Malayalam, the same control in every game that has both. */
 export const LanguageChoice = ({ language, onChange, counts }) => (
-  <ChoiceGroup label="Language">
+  <ChoiceGroup label="Language" layout="segmented">
     <Choice selected={language === 'english'} onClick={() => onChange('english')}>
       English{counts && <span className="ml-2 text-sm opacity-80">{counts.english}</span>}
     </Choice>
     <Choice selected={language === 'malayalam'} onClick={() => onChange('malayalam')} lang="ml">
-      മലയാളം <span lang="en">Malayalam</span>
+      മലയാളം{' '}
+      <span lang="en" className="max-md:sr-only">Malayalam</span>
       {counts && <span lang="en" className="ml-2 text-sm opacity-80">{counts.malayalam}</span>}
     </Choice>
   </ChoiceGroup>
 );
 
-/* The one screen before a game: what it is, the rules, the choices, and Start. */
+/* The rules, on phones: a sheet from the bottom, so the choices and Start stay on screen. */
+const RulesSheet = ({ intro, rules, onClose }) => {
+  const closeRef = useRef(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeRef.current?.focus();
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      opener?.focus?.();
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex flex-col justify-end md:hidden">
+      <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="flex-1 bg-night/50" />
+      <div className="bg-night/50">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rules-title"
+          className="max-h-[80svh] overflow-y-auto rounded-t-3xl bg-white px-4 pb-4 pt-6 text-ink animate-rise-in motion-reduce:animate-none"
+        >
+          <h2 id="rules-title" className="font-display text-2xl font-semibold">How to play</h2>
+          <p className="mt-3 text-base leading-relaxed">{intro}</p>
+          {rules && rules.length > 0 && (
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-base marker:text-ink/40">
+              {rules.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            className="mt-6 min-h-[52px] w-full rounded-2xl bg-ink text-lg font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+          >
+            Got it
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+/* The one screen before a game: what it is, the rules, the choices, and Start.
+   On phones the rules sit behind "How to play" and Start is pinned to the bottom. */
 export const SetupScreen = ({
   title,
   accent,
@@ -72,31 +137,68 @@ export const SetupScreen = ({
   children,
   startLabel,
   onStart,
-}) => (
-  <GameShell title={title} accent={accent} onExit={onExit} teamMode={teamMode} teams={teams} currentTeam={currentTeam} tone="light">
-    <div className="container mx-auto px-4 py-12 md:py-16">
-      <div className="max-w-3xl">
-        <h1 className="font-display text-5xl md:text-7xl leading-[1.02] tracking-[-0.015em] text-ink">{title}</h1>
-        <p className="mt-5 text-lg md:text-xl leading-relaxed text-ink max-w-[52ch]">{intro}</p>
-        {rules && rules.length > 0 && (
-          <ul className="mt-6 space-y-2 text-base md:text-lg text-ink/85 max-w-[56ch] list-disc pl-5 marker:text-ink/40">
-            {rules.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        )}
-        {children}
-        <button
-          type="button"
-          onClick={onStart}
-          className="mt-12 inline-flex items-center justify-center min-h-[56px] w-full sm:w-auto rounded-2xl bg-ink px-10 text-lg font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
-        >
-          {startLabel}
-        </button>
+}) => {
+  const [helpOpen, setHelpOpen] = useState(false);
+  const closeHelp = useRef(() => setHelpOpen(false)).current;
+  // With nothing to choose (Scrambled), the screen has room for the rules themselves.
+  const hasChoices = React.Children.count(children) > 0;
+  const phoneRules = hasChoices ? 'max-md:hidden' : '';
+
+  return (
+    <GameShell title={title} accent={accent} onExit={onExit} teamMode={teamMode} teams={teams} currentTeam={currentTeam} tone="light" setup>
+      <div className="container mx-auto flex flex-col px-4 md:block md:py-16">
+        <div className="flex max-w-3xl flex-1 flex-col pb-6 md:block md:pb-0">
+          <div className="flex min-h-[64px] items-center gap-1 md:block md:min-h-0">
+            <button
+              type="button"
+              onClick={onExit}
+              aria-label="All games"
+              className="-ml-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue md:hidden"
+            >
+              <ArrowLeft className="h-[22px] w-[22px]" aria-hidden="true" />
+            </button>
+            <h1 className="min-w-0 flex-1 font-display text-[28px] leading-tight text-ink md:text-7xl md:leading-[1.02] md:tracking-[-0.015em]">
+              {title}
+            </h1>
+            {hasChoices && (
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                className="min-h-[44px] shrink-0 rounded-btn text-[15px] font-semibold text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue md:hidden"
+              >
+                How to play
+              </button>
+            )}
+          </div>
+          {teamMode && (
+            <div className="mb-4 md:hidden">
+              <TeamScoreboard teams={teams} currentTeam={currentTeam} tone="light" />
+            </div>
+          )}
+          <p className={`mt-2 md:mt-5 text-base md:text-xl leading-relaxed text-ink max-w-[52ch] ${phoneRules}`}>{intro}</p>
+          {rules && rules.length > 0 && (
+            <ul className={`mt-4 md:mt-6 space-y-2 text-base md:text-lg text-ink/85 max-w-[56ch] list-disc pl-5 marker:text-ink/40 ${phoneRules}`}>
+              {rules.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
+          <div>{children}</div>
+        </div>
+        <div className="sticky bottom-0 z-10 -mx-4 mt-auto bg-white px-4 py-3 shadow-[0_-8px_24px_-12px_rgb(14_23_38/0.25)] md:static md:mx-0 md:mt-12 md:bg-transparent md:p-0 md:shadow-none">
+          <button
+            type="button"
+            onClick={onStart}
+            className="inline-flex items-center justify-center min-h-[52px] md:min-h-[56px] w-full sm:w-auto rounded-2xl bg-ink px-10 text-lg font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+          >
+            {startLabel}
+          </button>
+        </div>
       </div>
-    </div>
-  </GameShell>
-);
+      {helpOpen && <RulesSheet intro={intro} rules={rules} onClose={closeHelp} />}
+    </GameShell>
+  );
+};
 
 const darkButton = {
   primary:
