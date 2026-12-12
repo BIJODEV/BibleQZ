@@ -101,25 +101,25 @@ const Home = () => {
       <HeroVerseSlider user={user} />
 
       {/* What the group sees */}
-      <section className="py-24 md:py-36">
-        <div className="container mx-auto px-4 grid gap-14 lg:grid-cols-12 lg:items-center">
+      <section className="py-12 md:py-36">
+        <div className="container mx-auto px-4 grid gap-8 md:gap-14 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
-            <h2 className="reveal font-display text-4xl md:text-6xl leading-[1.02] tracking-[-0.01em] text-ink">
+            <h2 className="reveal font-display text-3xl md:text-6xl leading-[1.02] tracking-[-0.01em] text-ink">
               One link. Every phone in the room.
             </h2>
-            <p className="reveal mt-6 text-lg md:text-xl leading-relaxed text-ink" style={delay(80)}>
+            <p className="reveal mt-4 md:mt-6 text-base md:text-xl leading-relaxed text-ink" style={delay(80)}>
               Write a multiple-choice quiz on the passage you are teaching, then share a single link.
               Your group answers on their own phones, and you see every score as it comes in.
             </p>
-            <ul className="mt-10 space-y-5">
+            <ul className="mt-6 md:mt-10 space-y-4 md:space-y-6">
               {QUIZ_POINTS.map((p, i) => (
-                <li key={p.title} className="reveal text-[17px] leading-relaxed" style={delay(160 + i * 50)}>
+                <li key={p.title} className="reveal text-base md:text-[17px] leading-relaxed" style={delay(160 + i * 50)}>
                   <span className="font-semibold text-ink">{p.title}.</span>{' '}
                   <span className="text-ink/80">{p.desc}</span>
                 </li>
               ))}
             </ul>
-            <div className="reveal mt-10" style={delay(360)}>
+            <div className="reveal mt-6 md:mt-10" style={delay(360)}>
               <Button as={Link} to="/create" size="lg" className="!shadow-none">
                 {user ? 'Create a quiz' : 'Create a free quiz'}
                 <ArrowRight className="w-4 h-4" />
@@ -135,7 +135,7 @@ const Home = () => {
             </div>
           </div>
           <div className="reveal lg:col-span-7 lg:pl-8 md:pb-10" style={delay(120)}>
-            <div className="bg-paper-tone rounded-3xl p-5 sm:p-10">
+            <div className="bg-paper-tone rounded-3xl p-4 sm:p-10">
               <QuizScreenFragment />
             </div>
           </div>
@@ -143,10 +143,10 @@ const Home = () => {
       </section>
 
       {/* How it works */}
-      <section className="bg-paper-tone py-24 md:py-36">
+      <section className="bg-paper-tone py-12 md:py-36">
         <div className="container mx-auto px-4">
           <h2 className="sr-only">How it works</h2>
-          <ol className="space-y-14 md:space-y-16">
+          <ol className="space-y-8 md:space-y-16">
             {STEPS.map((s, i) => (
               <li
                 key={s.line}
@@ -154,13 +154,13 @@ const Home = () => {
                 style={delay(i * 50)}
               >
                 <h3
-                  className={`font-display text-[2.4rem] md:text-7xl leading-none tracking-[-0.015em] ${
+                  className={`font-display text-4xl md:text-7xl leading-none tracking-[-0.015em] ${
                     i === 2 ? 'text-brand-blue' : 'text-ink'
                   }`}
                 >
                   {s.line}
                 </h3>
-                <p className="mt-4 text-lg leading-relaxed text-ink/85 max-w-[38ch]">{s.desc}</p>
+                <p className="mt-2 md:mt-4 text-base md:text-lg leading-relaxed text-ink/85 max-w-[38ch]">{s.desc}</p>
               </li>
             ))}
           </ol>
@@ -168,18 +168,18 @@ const Home = () => {
       </section>
 
       {/* For every gathering */}
-      <section className="py-24 md:py-36">
-        <div className="container mx-auto px-4 grid gap-12 lg:grid-cols-12">
+      <section className="py-12 md:py-36">
+        <div className="container mx-auto px-4 grid gap-6 md:gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 className="reveal font-display text-4xl md:text-6xl leading-[1.02] tracking-[-0.01em] lg:sticky lg:top-28">
+            <h2 className="reveal font-display text-3xl md:text-6xl leading-[1.02] tracking-[-0.01em] lg:sticky lg:top-28">
               For every gathering
             </h2>
           </div>
-          <ul className="lg:col-span-8 grid gap-x-12 gap-y-12 sm:grid-cols-2">
+          <ul className="lg:col-span-8 grid gap-x-12 gap-y-6 md:gap-y-12 sm:grid-cols-2">
             {MINISTRIES.map((m, i) => (
               <li key={m.name} className="reveal" style={delay((i % 2) * 50)}>
-                <h3 className="font-display text-3xl md:text-[2.5rem] leading-tight text-ink">{m.name}</h3>
-                <p className="mt-2 text-[17px] leading-relaxed text-ink/85">{m.desc}</p>
+                <h3 className="font-display text-2xl md:text-[2.5rem] leading-tight text-ink">{m.name}</h3>
+                <p className="mt-1 md:mt-2 text-base md:text-[17px] leading-relaxed text-ink/85">{m.desc}</p>
               </li>
             ))}
           </ul>
@@ -187,10 +187,10 @@ const Home = () => {
       </section>
 
       {/* Bible games */}
-      <section className="bg-night text-white py-24 md:py-36">
+      <section className="bg-night text-white py-12 md:py-36">
         <div className="container mx-auto px-4">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end mb-14 md:mb-20">
-            <h2 className="reveal lg:col-span-6 font-display text-4xl md:text-6xl leading-[1.02] tracking-[-0.01em]">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end mb-8 md:mb-20">
+            <h2 className="reveal lg:col-span-6 font-display text-3xl md:text-6xl leading-[1.02] tracking-[-0.01em]">
               Six Bible games for youth night
             </h2>
             <div className="reveal lg:col-span-5 lg:col-start-8" style={delay(90)}>
@@ -199,22 +199,22 @@ const Home = () => {
               </p>
               <Link
                 to="/games"
-                className="mt-5 inline-flex items-center gap-2 font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-2 font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
               >
                 Open the games <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
-          <ul className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+          <ul className="grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4">
             {GAMES.map((g, i) => (
               <li key={g.name} className="reveal" style={delay(i * 50)}>
                 <Link
                   to="/games"
-                  className={`${g.color} group flex flex-col justify-between h-40 md:h-56 rounded-2xl p-5 md:p-7 text-white transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night`}
+                  className={`${g.color} group flex flex-col justify-between h-32 md:h-56 rounded-2xl p-4 md:p-8 text-white transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night`}
                 >
                   <g.icon className="w-8 h-8 md:w-10 md:h-10" aria-hidden="true" />
                   <span>
-                    <span className="block text-xl md:text-3xl font-bold tracking-[-0.01em] leading-tight">{g.name}</span>
+                    <span className="block text-lg md:text-3xl font-bold tracking-[-0.01em] leading-tight">{g.name}</span>
                     <span className="block mt-1 text-sm md:text-base text-white/90">{g.desc}</span>
                   </span>
                 </Link>
@@ -228,12 +228,12 @@ const Home = () => {
       <KnowMyChurchPromo />
 
       {/* Closing choice */}
-      <section className="bg-white py-24 md:py-36">
+      <section className="bg-white py-12 md:py-36">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="reveal font-display text-5xl md:text-7xl leading-[1.02] tracking-[-0.015em] max-w-[16ch] mx-auto text-ink">
+          <h2 className="reveal font-display text-4xl md:text-7xl leading-[1.02] tracking-[-0.015em] max-w-[16ch] mx-auto text-ink">
             Create a quiz, or play a game?
           </h2>
-          <div className="reveal mt-10 flex flex-col sm:flex-row items-center justify-center gap-4" style={delay(90)}>
+          <div className="reveal mt-6 md:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4" style={delay(90)}>
             <Button as={Link} to="/create" size="lg" className="min-w-[12rem] !shadow-none">
               Create a quiz
             </Button>
@@ -242,7 +242,7 @@ const Home = () => {
               Play a game
             </Button>
           </div>
-          <p className="reveal mt-6 text-base text-ink/80" style={delay(160)}>
+          <p className="reveal mt-4 md:mt-6 text-base text-ink/80" style={delay(160)}>
             Free for leaders. Nobody answering needs an account.
           </p>
         </div>

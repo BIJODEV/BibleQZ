@@ -20,9 +20,9 @@ const GoogleIcon = (props) => (
 );
 
 const primaryButton =
-  'w-full min-h-[56px] inline-flex items-center justify-center gap-3 rounded-2xl bg-ink px-6 text-lg font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-60';
+  'w-full min-h-[48px] inline-flex items-center justify-center gap-3 rounded-2xl bg-ink px-6 text-base font-semibold text-white hover:bg-night transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-60';
 const quietButton =
-  'min-h-[56px] inline-flex items-center justify-center rounded-2xl bg-white px-6 text-lg font-semibold text-ink hover:bg-sky-tint-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue';
+  'min-h-[48px] inline-flex items-center justify-center rounded-2xl bg-white px-6 text-base font-semibold text-ink hover:bg-sky-tint-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue';
 
 const Login = () => {
   const [activeTab, setActiveTab] = useState('google'); // 'google' or 'phone'
@@ -126,11 +126,11 @@ const Login = () => {
   return (
     <section className="grid lg:grid-cols-12 lg:min-h-[calc(100svh-4.5rem)]">
       {/* What you get */}
-      <div className="lg:col-span-7 bg-night text-white px-4 sm:px-8 lg:pl-[calc((100vw-1024px)/2+1rem)] xl:pl-[calc((100vw-1280px)/2+1rem)] 2xl:pl-[calc((100vw-1536px)/2+1rem)] lg:pr-16 pt-14 pb-12 md:pt-20 lg:pb-24">
-        <h1 className="font-display text-5xl md:text-7xl leading-[1] tracking-[-0.02em] max-w-[14ch]">
+      <div className="lg:col-span-7 bg-night text-white px-4 sm:px-8 lg:pl-[calc((100vw-1024px)/2+1rem)] xl:pl-[calc((100vw-1280px)/2+1rem)] 2xl:pl-[calc((100vw-1536px)/2+1rem)] lg:pr-16 pt-6 pb-8 md:pt-20 md:pb-12 lg:pb-24">
+        <h1 className="font-display text-3xl md:text-7xl leading-[1.1] md:leading-[1] tracking-[-0.02em] max-w-[14ch]">
           Create a quiz for your group
         </h1>
-        <p className="mt-6 text-lg md:text-xl leading-relaxed text-white/90 max-w-[46ch]">
+        <p className="mt-3 md:mt-6 text-base md:text-xl leading-relaxed text-white/90 max-w-[46ch]">
           Write the questions once, share one link, and watch the answers arrive as people finish. Nobody answering
           needs an account.
         </p>
@@ -140,9 +140,9 @@ const Login = () => {
       </div>
 
       {/* Sign in */}
-      <div className="lg:col-span-5 bg-paper-tone px-4 sm:px-8 lg:px-12 xl:px-16 pt-12 pb-14 md:pt-16 lg:pt-24 lg:pb-24">
+      <div className="lg:col-span-5 bg-paper-tone px-4 sm:px-8 lg:px-12 xl:px-16 pt-6 pb-8 md:pt-16 md:pb-14 lg:pt-24 lg:pb-24">
         <div className="w-full max-w-md">
-          <h2 className="text-3xl font-semibold tracking-[-0.01em] text-ink">Sign in to start</h2>
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.01em] text-ink">Sign in to start</h2>
           <p className="mt-2 text-base text-ink/80">Free. Your quizzes and their results stay in your account.</p>
 
           <div
@@ -248,7 +248,7 @@ const Login = () => {
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="Enter 6-digit OTP"
                       maxLength={6}
-                      className="min-h-[52px] !text-lg tracking-[0.2em]"
+                      className="min-h-[48px] !text-lg tracking-[0.2em]"
                       required
                     />
                   </div>

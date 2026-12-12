@@ -105,18 +105,18 @@ function GamesMain() {
       <div className="bg-white text-ink">
         {/* Title band */}
         <section className="bg-night text-white">
-          <div className="container mx-auto px-4 pt-14 pb-12 md:pt-20 md:pb-16 grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="container mx-auto px-4 pt-6 pb-8 md:pt-20 md:pb-16 grid gap-6 md:gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <h1 className="font-display text-5xl md:text-8xl leading-[0.98] tracking-[-0.02em] max-w-[14ch]">
+              <h1 className="font-display text-3xl md:text-8xl leading-[1.1] md:leading-[0.98] tracking-[-0.02em] max-w-[14ch]">
                 Youth Bible Challenge
               </h1>
-              <p className="mt-5 text-lg md:text-xl leading-relaxed text-white/90 max-w-[48ch]">
+              <p className="mt-3 md:mt-5 text-base md:text-xl leading-relaxed text-white/90 max-w-[48ch]">
                 Six games to play on your own, or with the room split into two teams on the big screen.
               </p>
             </div>
 
             <div className="lg:col-span-5 lg:justify-self-end">
-              <p id="play-mode-label" className="text-lg font-semibold">How are you playing?</p>
+              <p id="play-mode-label" className="text-base md:text-lg font-semibold">How are you playing?</p>
               <div
                 role="radiogroup"
                 aria-labelledby="play-mode-label"
@@ -162,7 +162,7 @@ function GamesMain() {
                   </p>
                 </>
               ) : (
-                <p className="mt-4 text-base text-white/80 max-w-[40ch]">
+                <p className="hidden md:block mt-4 text-base text-white/80 max-w-[40ch]">
                   Choose teams to split the room in two and keep score across every game.
                 </p>
               )}
