@@ -14,6 +14,8 @@ module.exports = {
         'ink': '#1B2333',
         'slate-body': '#5B6474',
         'mist': '#DCE3F0',
+        // Input borders: 3.5:1 against white, so a field never looks like plain text.
+        'field': '#808A9D',
         'sky-tint-1': '#EAF4FB',
         'sky-tint-2': '#F1EAFB',
         'night': '#0E1726',

@@ -23,7 +23,8 @@ test('applies secondary variant classes when variant="secondary"', () => {
   render(<Button variant="secondary">Secondary</Button>);
   const button = screen.getByRole('button', { name: 'Secondary' });
 
-  expect(button.className).toContain('border-mist');
+  expect(button.className).toContain('bg-transparent');
+  expect(button.className).not.toContain('border-mist');
   expect(button.className).not.toContain('bg-brand-blue');
 });
 

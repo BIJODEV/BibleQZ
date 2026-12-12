@@ -2,7 +2,7 @@ import React from 'react';
 
 const VARIANT_CLASSES = {
   primary: 'bg-brand-blue text-white shadow-brand hover:bg-blue-700 focus-visible:ring-brand-blue',
-  secondary: 'bg-white text-ink border border-mist hover:bg-gray-50 focus-visible:ring-brand-blue',
+  secondary: 'bg-transparent text-ink hover:bg-ink/5 focus-visible:ring-brand-blue',
   accent: 'bg-brand-violet text-white shadow-brand hover:bg-purple-700 focus-visible:ring-brand-violet',
   ghost: 'bg-transparent text-brand-blue hover:bg-sky-tint-1 focus-visible:ring-brand-blue',
   danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 focus-visible:ring-red-500',
@@ -10,9 +10,9 @@ const VARIANT_CLASSES = {
 };
 
 const SIZE_CLASSES = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-5 py-2.5 text-sm',
-  lg: 'px-6 py-3.5 text-base',
+  sm: 'px-3 py-2 text-sm',
+  md: 'px-5 py-3 text-sm',
+  lg: 'px-6 py-4 text-base',
 };
 
 const Button = ({

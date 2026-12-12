@@ -238,7 +238,7 @@ const Home = () => {
               Create a quiz
             </Button>
             <span className="text-ink/70">or</span>
-            <Button as={Link} to="/games" variant="secondary" size="lg" className="min-w-[12rem] border-ink/20">
+            <Button as={Link} to="/games" variant="secondary" size="lg" className="min-w-[12rem]">
               Play a game
             </Button>
           </div>

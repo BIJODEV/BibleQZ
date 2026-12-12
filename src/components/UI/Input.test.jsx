@@ -23,5 +23,5 @@ test('applies the shared border/radius classes', () => {
   const input = screen.getByPlaceholderText('Test');
 
   expect(input.className).toContain('rounded-btn');
-  expect(input.className).toContain('border-mist');
+  expect(input.className).toContain('border-field');
 });
