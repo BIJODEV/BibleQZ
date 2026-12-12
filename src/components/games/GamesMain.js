@@ -105,17 +105,17 @@ function GamesMain() {
       <div className="bg-white text-ink">
         {/* Title band */}
         <section className="bg-night text-white">
-          <div className="container mx-auto px-4 pt-6 pb-8 md:pt-20 md:pb-16 grid gap-6 md:gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="container mx-auto px-4 pt-6 pb-6 md:pt-20 md:pb-16 grid gap-6 md:gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <h1 className="font-display text-3xl md:text-8xl leading-[1.1] md:leading-[0.98] tracking-[-0.02em] max-w-[14ch]">
                 Youth Bible Challenge
               </h1>
-              <p className="mt-3 md:mt-5 text-base md:text-xl leading-relaxed text-white/90 max-w-[48ch]">
+              <p className="hidden md:block mt-5 text-xl leading-relaxed text-white/90 max-w-[48ch]">
                 Six games to play on your own, or with the room split into two teams on the big screen.
               </p>
             </div>
 
-            <div className="lg:col-span-5 lg:justify-self-end">
+            <div className="hidden md:block lg:col-span-5 lg:justify-self-end">
               <p id="play-mode-label" className="text-base md:text-lg font-semibold">How are you playing?</p>
               <div
                 role="radiogroup"
@@ -174,6 +174,48 @@ function GamesMain() {
         <section className="bg-paper-tone py-6 sm:py-12 md:py-16">
           <div className="container mx-auto px-4">
             <h2 className="sr-only">Choose a game</h2>
+
+            {/* Phones: the way of playing sits just above the games, where the choice is made */}
+            <div className="md:hidden mb-4">
+              <p id="play-mode-label-phone" className="mb-2 text-sm font-semibold text-slate-body">
+                How are you playing?
+              </p>
+              <div role="radiogroup" aria-labelledby="play-mode-label-phone" className="flex rounded-2xl bg-ink/5 p-1">
+                {[
+                  { team: false, label: 'Solo' },
+                  { team: true, label: 'Team A vs Team B' },
+                ].map((m) => {
+                  const on = teamMode === m.team;
+                  return (
+                    <button
+                      key={m.label}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => !on && chooseMode(m.team)}
+                      className={`min-h-[44px] flex-1 rounded-xl px-3 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
+                        on ? 'bg-white text-ink' : 'text-ink/70'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {teamMode && (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <TeamScoreboard teams={teams} currentTeam={currentTeam} tone="light" />
+                  <button
+                    type="button"
+                    onClick={resetScores}
+                    className="inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-semibold text-ink/70 rounded-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                  >
+                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                    Reset scores
+                  </button>
+                </div>
+              )}
+            </div>
             <ul className="grid gap-2.5 sm:gap-3 md:gap-4 sm:grid-cols-2 lg:grid-cols-3 stagger-in">
               {GAMES.map((g) => (
                 <li key={g.id}>
