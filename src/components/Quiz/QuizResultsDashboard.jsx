@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, RefreshCw, Download, Trash2, BarChart2 } from 'lucide-react';
+import { Download, ChevronDown } from 'lucide-react';
 import { listenToQuizResults } from '../../utils/firebaseQuiz';
 import { getStoredQuizResults, clearQuizResults } from '../../utils/quizEncoder';
 import { useToast } from '../../contexts/ToastContext';
-import Button from '../UI/Button';
 
 const QuizResultsDashboard = ({ quizId, quizTitle, isFirebase = false }) => {
   const { toast } = useToast();
@@ -102,175 +101,172 @@ const QuizResultsDashboard = ({ quizId, quizTitle, isFirebase = false }) => {
 
   const distribution = getScoreDistribution();
 
+  // Best score first; a faster time wins a tie; people with no time go last.
+  const ranked = [...results].sort((a, b) => {
+    const diff = b.score / b.total - a.score / a.total;
+    if (diff !== 0) return diff;
+    return (a.timeTaken ?? Infinity) - (b.timeTaken ?? Infinity);
+  });
+
+  const linkBtn =
+    'inline-flex min-h-[44px] items-center gap-1 rounded-btn text-base font-semibold text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue';
+  const stats = [
+    { value: results.length, label: 'took the quiz' },
+    { value: getAverageScore(), label: 'average score' },
+    { value: distribution.excellent, label: 'scored 90% or more' },
+    { value: distribution.poor, label: 'scored under 50%' },
+  ];
+  const rowCls =
+    'relative flex min-h-[48px] w-full items-center justify-between gap-3 px-4 text-left text-base text-ink before:absolute before:top-0 before:left-4 before:right-0 before:h-px before:bg-ink/[0.07] first:before:hidden disabled:text-ink/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue';
+  const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
   return (
-    <div className="card bg-white shadow-sm rounded-2xl w-full max-w-6xl mx-auto p-4 sm:p-6 border border-mist">
-      {/* Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 gap-3 sm:gap-0">
-        <h2 className="text-xl sm:text-2xl font-heading font-bold text-ink flex items-center justify-center sm:justify-start gap-2 text-center sm:text-left">
-          {isFirebase ? <Activity className="w-6 h-6 text-brand-blue" /> : <BarChart2 className="w-6 h-6 text-brand-blue" />}
-          {isFirebase ? 'Live Results Dashboard' : 'Quiz Results Dashboard'}
-        </h2>
+    <div className="w-full max-w-4xl mx-auto">
+      <h2 className="sr-only">{isFirebase ? 'Live results' : 'Quiz results'}</h2>
 
-        <div className="flex flex-wrap justify-center sm:justify-end gap-2">
+      {/* One quiet status line, with the actions as text */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <p className="flex items-center gap-2 text-sm text-slate-body" role="status">
+          {isFirebase ? (
+            <>
+              <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+              {loading ? 'Connecting…' : 'Live · updates as people finish'}
+            </>
+          ) : (
+            !loading && 'Refreshes every 10 seconds'
+          )}
+        </p>
+        <div className="flex items-center gap-4">
           {!isFirebase && (
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={loadResults}
-            >
-              <RefreshCw className="w-4 h-4" /> Refresh
-            </Button>
+            <button type="button" onClick={loadResults} className={linkBtn}>
+              Refresh
+            </button>
           )}
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => setShowExport(!showExport)}
-            aria-expanded={showExport}
-          >
-            <Download className="w-4 h-4" /> Export
-          </Button>
-          {!isFirebase && results.length > 0 && (
-            confirmClear ? (
-              <div className="flex items-center gap-2">
-                <Button variant="danger" size="md" onClick={handleClearResults}>
-                  Confirm Clear
-                </Button>
-                <Button variant="secondary" size="md" onClick={() => setConfirmClear(false)}>
-                  Cancel
-                </Button>
-              </div>
-            ) : (
-              <Button
-                variant="danger"
-                size="md"
-                onClick={() => setConfirmClear(true)}
-              >
-                <Trash2 className="w-4 h-4" /> Clear
-              </Button>
-            )
-          )}
+          <button type="button" onClick={() => setShowExport(!showExport)} aria-expanded={showExport} className={linkBtn}>
+            Export
+            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ease-in-out ${showExport ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
         </div>
       </div>
 
-      {/* Live Indicator */}
-      {isFirebase && (
-        <div className="bg-brand-blue/10 border border-brand-blue/20 rounded-xl p-3 sm:p-4 mb-6 text-center sm:text-left">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
-            <Activity className="w-5 h-5 text-brand-blue mb-1 sm:mb-0 animate-pulse" />
-            <span className="font-heading font-semibold text-brand-blue">Live Updates Active</span>
-          </div>
-          <p className="text-brand-blue/80 text-sm mt-1">
-            Results will appear automatically as participants submit their quizzes.
-            {loading && ' (Connecting...)'}
-          </p>
-        </div>
-      )}
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div className="bg-brand-blue/5 border border-mist p-4 rounded-2xl text-center shadow-sm">
-          <div className="text-xl sm:text-3xl font-heading font-bold text-brand-blue">{results.length}</div>
-          <div className="text-xs sm:text-sm text-slate-body font-medium mt-1">Participants</div>
-        </div>
-        <div className="bg-green-50 border border-green-100 p-4 rounded-2xl text-center shadow-sm">
-          <div className="text-xl sm:text-3xl font-heading font-bold text-green-600">{getAverageScore()}</div>
-          <div className="text-xs sm:text-sm text-green-700 font-medium mt-1">Average Score</div>
-        </div>
-        <div className="bg-purple-50 border border-purple-100 p-4 rounded-2xl text-center shadow-sm">
-          <div className="text-xl sm:text-3xl font-heading font-bold text-purple-600">{distribution.excellent}</div>
-          <div className="text-xs sm:text-sm text-purple-700 font-medium mt-1">Excellent (90%+)</div>
-        </div>
-        <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl text-center shadow-sm">
-          <div className="text-xl sm:text-3xl font-heading font-bold text-amber-600">{distribution.poor}</div>
-          <div className="text-xs sm:text-sm text-amber-700 font-medium mt-1">Needs Help (&lt;50%)</div>
-        </div>
-      </div>
-
-      {/* Export Options */}
       {showExport && (
-        <div className="bg-slate-50 border border-mist p-4 rounded-2xl mb-6 shadow-sm">
-          <h3 className="font-heading font-semibold text-ink mb-3">Export Results</h3>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              variant="primary"
-              onClick={exportToCSV}
-              disabled={results.length === 0}
-              className="w-full sm:w-auto flex items-center justify-center gap-2"
-            >
-              <Download className="w-4 h-4" /> Export as CSV
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={exportToJSON}
-              disabled={results.length === 0}
-              className="w-full sm:w-auto flex items-center justify-center gap-2"
-            >
-              <Download className="w-4 h-4" /> Export as JSON
-            </Button>
+        <div className="animate-rise-in motion-reduce:animate-none">
+          <h3 className="mt-4 mb-2 text-sm font-semibold text-slate-body">Export results</h3>
+          <div className="rounded-2xl bg-white">
+            <button type="button" onClick={exportToCSV} disabled={results.length === 0} className={rowCls}>
+              Download as CSV (opens in Excel)
+              <Download className="w-4 h-4 text-slate-body" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={exportToJSON} disabled={results.length === 0} className={rowCls}>
+              Download as JSON
+              <Download className="w-4 h-4 text-slate-body" aria-hidden="true" />
+            </button>
           </div>
+          {results.length === 0 && <p className="mt-2 text-sm text-slate-body">Nothing to export yet.</p>}
         </div>
       )}
 
-      {/* Loading */}
-      {loading && isFirebase && (
-        <div className="text-center py-12">
-          <RefreshCw className="animate-spin w-10 h-10 text-brand-blue mx-auto mb-4" />
-          <p className="text-slate-body text-sm sm:text-base">Connecting to live results...</p>
-        </div>
-      )}
+      {!loading && results.length > 0 && (
+        <>
+          <dl className="mt-4 grid grid-cols-2 gap-y-4 rounded-2xl bg-white p-4 md:grid-cols-4 md:p-6">
+            {stats.map((st) => (
+              <div key={st.label}>
+                <dd className="font-heading text-3xl font-bold leading-none text-ink">{st.value}</dd>
+                <dt className="mt-1 text-sm text-slate-body">{st.label}</dt>
+              </div>
+            ))}
+          </dl>
 
-      {/* Results Table */}
-      {!loading && results.length > 0 ? (
-        <div className="overflow-hidden border border-mist rounded-2xl shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm sm:text-base">
+          <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-body">Ranked by score</h3>
+
+          {/* Phone: one ranked list */}
+          <ol className="rounded-2xl bg-white md:hidden">
+            {ranked.map((r, i) => {
+              const pct = Math.round((r.score / r.total) * 100);
+              return (
+                <li
+                  key={r.id || i}
+                  className="relative flex min-h-[56px] items-center gap-3 px-4 py-3 before:absolute before:top-0 before:left-11 before:right-0 before:h-px before:bg-ink/[0.07] first:before:hidden"
+                >
+                  <span className="w-5 text-sm font-bold text-slate-body">{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-base font-semibold text-ink">{r.userName}</span>
+                    <span className="block text-sm text-slate-body">
+                      {fmtDate(r.timestamp)}
+                      {r.timeTaken ? ` · ${r.timeTaken}s` : ''}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block text-base font-bold text-ink">
+                      {r.score}/{r.total}
+                    </span>
+                    <span className="block text-sm text-slate-body">{pct}%</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          {/* Tablet and up: a table, with horizontal lines only */}
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full border-collapse text-base">
               <thead>
-                <tr className="bg-slate-50 border-b border-mist">
-                  <th className="p-3 sm:p-4 text-left font-heading font-medium text-ink">Name</th>
-                  <th className="p-3 sm:p-4 text-center font-heading font-medium text-ink">Score</th>
-                  <th className="p-3 sm:p-4 text-center font-heading font-medium text-ink">%</th>
-                  <th className="p-3 sm:p-4 text-center font-heading font-medium text-ink">Date</th>
-                  <th className="p-3 sm:p-4 text-center font-heading font-medium text-ink">Time</th>
+                <tr className="text-left text-sm text-slate-body">
+                  <th className="py-3 pr-4 font-medium">#</th>
+                  <th className="py-3 pr-4 font-medium">Name</th>
+                  <th className="py-3 pr-4 font-medium">Score</th>
+                  <th className="py-3 pr-4 font-medium">%</th>
+                  <th className="py-3 pr-4 font-medium">Date</th>
+                  <th className="py-3 font-medium">Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-mist">
-                {results.map((r, i) => {
-                  const pct = (r.score / r.total) * 100;
-                  let color = pct >= 90 ? 'text-green-600' : pct >= 70 ? 'text-brand-blue' : pct >= 50 ? 'text-amber-600' : 'text-red-600';
-                  return (
-                    <tr key={i} className="hover:bg-slate-50 transition-colors">
-                      <td className="p-3 sm:p-4 font-medium text-ink">{r.userName}</td>
-                      <td className={`p-3 sm:p-4 text-center font-semibold ${color}`}>{r.score}/{r.total}</td>
-                      <td className={`p-3 sm:p-4 text-center font-semibold ${color}`}>{pct.toFixed(1)}%</td>
-                      <td className="p-3 sm:p-4 text-center text-slate-body text-xs sm:text-sm">{new Date(r.timestamp).toLocaleDateString()}</td>
-                      <td className="p-3 sm:p-4 text-center text-slate-body text-xs sm:text-sm">{r.timeTaken ? `${r.timeTaken}s` : 'N/A'}</td>
-                    </tr>
-                  );
-                })}
+              <tbody>
+                {ranked.map((r, i) => (
+                  <tr key={r.id || i} className="border-t border-ink/[0.07]">
+                    <td className="py-3 pr-4 text-slate-body">{i + 1}</td>
+                    <td className="py-3 pr-4 font-semibold text-ink">{r.userName}</td>
+                    <td className="py-3 pr-4 font-semibold text-ink">
+                      {r.score}/{r.total}
+                    </td>
+                    <td className="py-3 pr-4 text-ink">{Math.round((r.score / r.total) * 100)}%</td>
+                    <td className="py-3 pr-4 text-slate-body">{fmtDate(r.timestamp)}</td>
+                    <td className="py-3 text-slate-body">{r.timeTaken ? `${r.timeTaken}s` : '–'}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-        </div>
-      ) : !loading && (
-        <div className="text-center py-12 text-slate-body px-2 border border-mist border-dashed rounded-2xl">
-          <BarChart2 className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <p className="text-base sm:text-lg font-heading font-medium text-ink">
-            {isFirebase ? 'Waiting for participants...' : 'No results yet.'}
-          </p>
-          <p className="text-sm mt-2 text-slate-body">
-            {isFirebase 
-              ? 'Share the quiz link. Results will appear here automatically.'
-              : 'Share the quiz link and import their results.'
-            }
+        </>
+      )}
+
+      {!loading && results.length === 0 && (
+        <div className="mt-8 max-w-prose">
+          <p className="text-xl font-semibold text-ink">{isFirebase ? 'Waiting for the first answer' : 'No results yet'}</p>
+          <p className="mt-2 text-base leading-relaxed text-slate-body">
+            {isFirebase
+              ? 'Share the quiz link with your group. Each person appears here the moment they finish.'
+              : 'Share the quiz link and import their results.'}
           </p>
         </div>
       )}
 
-      {/* Auto-refresh info */}
-      {!isFirebase && !loading && (
-        <p className="flex items-center justify-center gap-2 mt-6 text-xs sm:text-sm text-slate-body">
-          <RefreshCw className="w-3 h-3" /> Auto-refreshing every 10 seconds
-        </p>
+      {!isFirebase && results.length > 0 && (
+        <div className="mt-8">
+          {confirmClear ? (
+            <div className="flex items-center gap-4">
+              <button type="button" onClick={handleClearResults} className="inline-flex min-h-[44px] items-center rounded-btn text-base font-semibold text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+                Yes, clear all results
+              </button>
+              <button type="button" onClick={() => setConfirmClear(false)} className="inline-flex min-h-[44px] items-center rounded-btn text-base font-medium text-slate-body">
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmClear(true)} className="inline-flex min-h-[44px] items-center rounded-btn text-base font-medium text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+              Clear results
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
