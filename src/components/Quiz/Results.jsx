@@ -1,14 +1,30 @@
 import React, { useState, useEffect } from 'react';
+
 import { Link } from 'react-router-dom';
-import { Trophy, Award, ThumbsUp, Star, CheckCircle, XCircle, RotateCcw, Home, BookOpen, Share2, Check } from 'lucide-react';
+import { Trophy, Award, ThumbsUp, Star, Check, X, ChevronDown } from 'lucide-react';
 import { encodeResultsForSharing } from '../../utils/quizEncoder';
 import { useToast } from '../../contexts/ToastContext';
 import Button from '../UI/Button';
-import MorphIcon from '../UI/MorphIcon';
+import { useHeaderTone } from '../Layout/headerTone';
 import { AnimatedNumber } from '../games/shared/ScoreFlight';
+
+const LETTERS = ['A', 'B', 'C', 'D'];
 
 const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
   const { toast } = useToast();
+  // The page opens on a night band, so the header takes the night look too.
+  useHeaderTone('dark');
+  // Questions answered wrongly open first; the rest stay one line until tapped.
+  const [open, setOpen] = useState(
+    () => new Set(quiz.questions.map((q, i) => i).filter((i) => answers[i] !== quiz.questions[i].correctAnswer))
+  );
+  const toggle = (i) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
   const [score, setScore] = useState(0);
   const [resultsLink, setResultsLink] = useState('');
   const [copied, setCopied] = useState(false);
@@ -69,163 +85,138 @@ const Results = ({ quiz, answers, userName, startTime, onRetake }) => {
   
   let FeedbackIcon = Star;
   let message = '';
-  let iconColor = 'text-brand-blue';
 
   if (percentage >= 90) {
     message = 'Excellent! You have great knowledge of this passage!';
     FeedbackIcon = Trophy;
-    iconColor = 'text-amber-500';
   } else if (percentage >= 70) {
     message = 'Great job! You understand this passage well.';
     FeedbackIcon = Award;
-    iconColor = 'text-brand-blue';
   } else if (percentage >= 50) {
     message = 'Good effort! Keep meditating on God\'s Word.';
     FeedbackIcon = ThumbsUp;
-    iconColor = 'text-green-600';
   } else {
     message = 'Keep studying! The Word of God is rich and deep.';
     FeedbackIcon = Star;
-    iconColor = 'text-slate-400';
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Overview Card */}
-      <div className="bg-white border border-mist rounded-2xl shadow-sm p-8 text-center">
-        <FeedbackIcon className={`w-16 h-16 mx-auto mb-6 animate-blur-in motion-reduce:animate-none ${iconColor}`} />
-        <h1 className="text-4xl font-heading font-bold text-ink mb-6">Quiz Completed!</h1>
-        
-        {/* The score is unveiled by a wipe, then counts up to its number. */}
-        <div
-          className="bg-gradient-to-r from-brand-blue to-indigo-600 inline-block p-1 rounded-full mb-8 shadow-sm animate-mask-up motion-reduce:animate-none"
-          style={{ animationDelay: '120ms' }}
-        >
-          <div className="bg-white rounded-full p-8 px-12">
-            <div className="text-5xl font-heading font-bold text-brand-blue mb-2">
+    <div style={{ marginInline: 'calc(50% - 50vw)' }} className="-mt-8 md:-mt-12">
+      {/* Night band: the score is the one thing it says */}
+      <section className="bg-night text-white">
+        <div className="container mx-auto max-w-2xl px-4 pt-6 pb-12 md:pt-12 md:pb-16">
+          <p className="text-sm text-white/80">
+            {quiz.title} · {quiz.passage}
+          </p>
+          <h1 className="mt-2 font-display text-3xl md:text-5xl leading-[1.1] tracking-[-0.01em] animate-rise-in motion-reduce:animate-none">
+            Great job, {userName}.
+          </h1>
+          <div className="mt-4 flex items-baseline gap-3 animate-mask-up motion-reduce:animate-none" style={{ animationDelay: '120ms' }}>
+            <span className="font-display text-7xl md:text-8xl leading-none">
               <AnimatedNumber value={score} from={0} delayUp={450} duration={700} />/{quiz.questions.length}
-            </div>
-            <div className="text-2xl font-heading font-semibold text-slate-body">
+            </span>
+            <span className="font-display text-2xl text-white/80">
               <AnimatedNumber value={Math.round(percentage)} from={0} delayUp={450} duration={700} />%
-            </div>
+            </span>
           </div>
+          <p className="mt-2 flex items-center gap-2 text-base text-white/90">
+            <FeedbackIcon className="w-5 h-5 shrink-0" aria-hidden="true" />
+            {message}
+          </p>
         </div>
+      </section>
 
-        <p className="text-xl text-slate-body mb-3">
-          Great job, <strong className="text-ink">{userName}</strong>!
-        </p>
-        <p className="text-lg text-brand-blue font-heading font-semibold mb-10">
-          {message}
-        </p>
-
-        {/* Results Summary */}
-        <div className="bg-slate-50 border border-mist rounded-2xl p-6 mb-8 text-left">
-          <h3 className="font-heading font-semibold text-ink mb-4">Quiz Summary:</h3>
-          <div className="grid md:grid-cols-2 gap-4 text-sm text-slate-body">
-            <div><strong className="text-ink font-medium">Quiz:</strong> {quiz.title}</div>
-            <div><strong className="text-ink font-medium">Passage:</strong> {quiz.passage}</div>
-            <div><strong className="text-ink font-medium">Your Score:</strong> {score} out of {quiz.questions.length}</div>
-            <div><strong className="text-ink font-medium">Percentage:</strong> {percentage.toFixed(1)}%</div>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button
-            variant="primary"
-            onClick={onRetake || (() => window.location.reload())}
-            className="px-8 py-3"
-          >
-            <RotateCcw className="w-4 h-4" /> Retake Quiz
+      {/* Rising sheet */}
+      <section className="relative -mt-6 rounded-t-[22px] bg-paper-tone pb-12">
+        <div className="container mx-auto max-w-2xl px-4 pt-6">
+          <Button variant="primary" onClick={onRetake || (() => window.location.reload())} className="w-full min-h-[48px] text-base">
+            Retake the quiz
           </Button>
-          {resultsLink && (
-            <Button
-              variant="accent"
-              onClick={copyResultsLink}
-              className="px-6 py-3"
-            >
-              <MorphIcon show={copied} on={<Check className="w-4 h-4" />} off={<Share2 className="w-4 h-4" />} />
-              <span aria-live="polite">{copied ? 'Link copied' : 'Copy Results Link'}</span>
-            </Button>
-          )}
-          <Button
-            as={Link}
-            to="/"
-            variant="secondary"
-            className="px-8 py-3"
-          >
-            <Home className="w-4 h-4" /> Back to Home
-          </Button>
-        </div>
-      </div>
-
-      {/* Detailed Results */}
-      <div className="bg-white border border-mist rounded-2xl shadow-sm p-6 sm:p-8">
-        <h3 className="text-2xl font-heading font-bold text-ink mb-8 border-b border-mist pb-4">Detailed Results</h3>
-        
-        <div className="space-y-6 stagger-in">
-          {quiz.questions.map((question, index) => {
-            const userAnswer = answers[index];
-            const isCorrect = userAnswer === question.correctAnswer;
-            
-            return (
-              <div
-                key={index}
-                className={`border rounded-2xl p-6 transition-colors ${
-                  isCorrect ? 'border-green-200 bg-green-50/50' : 'border-red-200 bg-red-50/50'
-                }`}
+          <div className="mt-1 flex flex-col items-center">
+            {resultsLink && (
+              <button
+                type="button"
+                onClick={copyResultsLink}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-btn text-base font-semibold text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               >
-                <div className="flex items-start space-x-4 mb-5">
-                  <div className="mt-1 flex-shrink-0">
-                    {isCorrect 
-                      ? <CheckCircle className="w-7 h-7 text-green-500" />
-                      : <XCircle className="w-7 h-7 text-red-500" />
-                    }
-                  </div>
-                  <div>
-                    <h4 className="font-heading font-semibold text-lg text-ink leading-tight">
-                      Question {index + 1}: {question.question}
-                    </h4>
-                  </div>
-                </div>
+                {copied && <Check className="w-4 h-4 animate-pop-in motion-reduce:animate-none" aria-hidden="true" />}
+                <span aria-live="polite">{copied ? 'Link copied' : 'Copy my results link'}</span>
+              </button>
+            )}
+            <Link
+              to="/"
+              className="inline-flex min-h-[44px] items-center rounded-btn text-base font-medium text-slate-body hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            >
+              Back to home
+            </Link>
+          </div>
 
-                <div className="ml-11 space-y-3">
-                  {question.options.slice(0, question.numberOfOptions || question.options.length).map((option, optIndex) => {
-                    let optionClass = 'text-slate-body';
-                    if (optIndex === question.correctAnswer) {
-                      optionClass = 'text-green-700 font-medium bg-green-100/50 px-3 py-1.5 rounded-lg inline-block w-full';
-                    } else if (optIndex === userAnswer && !isCorrect) {
-                      optionClass = 'text-red-700 font-medium bg-red-100/50 px-3 py-1.5 rounded-lg inline-block w-full line-through decoration-red-300';
-                    } else {
-                      optionClass += ' px-3 py-1.5 inline-block w-full';
-                    }
-                    
-                    return (
-                      <div key={optIndex} className={optionClass}>
-                        <span className="font-semibold mr-2 opacity-75">
-                          {['A', 'B', 'C', 'D'][optIndex]}.
-                        </span>
-                        {option}
-                        {optIndex === question.correctAnswer && <span className="ml-2 text-green-600 font-semibold text-sm tracking-wide">(Correct)</span>}
-                        {optIndex === userAnswer && !isCorrect && <span className="ml-2 text-red-500 font-semibold text-sm tracking-wide">(Your answer)</span>}
-                      </div>
-                    );
-                  })}
-                  
-                  {question.explanation && (
-                    <div className="mt-4 p-4 bg-white border border-mist rounded-xl text-slate-body text-sm leading-relaxed shadow-sm">
-                      <strong className="text-ink font-heading mb-1 block flex items-center gap-2">
-                         <BookOpen className="w-4 h-4 text-brand-blue" /> Explanation:
-                      </strong> 
-                      {question.explanation}
+          <h2 className="mt-6 mb-2 text-sm font-semibold text-slate-body">
+            Your answers · {score} of {quiz.questions.length} right
+          </h2>
+          <ul className="rounded-2xl bg-white stagger-in">
+            {quiz.questions.map((question, index) => {
+              const userAnswer = answers[index];
+              const isCorrect = userAnswer === question.correctAnswer;
+              const isOpen = open.has(index);
+              const panelId = `answer-${index}`;
+              const options = question.options.slice(0, question.numberOfOptions || question.options.length);
+              return (
+                <li
+                  key={index}
+                  className="relative before:absolute before:top-0 before:left-[52px] before:right-0 before:h-px before:bg-ink/[0.07] first:before:hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggle(index)}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    className="flex w-full items-start gap-3 rounded-2xl p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                  >
+                    <span className={`mt-0.5 shrink-0 ${isCorrect ? 'text-green-700' : 'text-red-700'}`} aria-hidden="true">
+                      {isCorrect ? <Check className="w-5 h-5" /> : <X className="w-5 h-5" />}
+                    </span>
+                    <span className="flex-1">
+                      <span className="block text-base font-semibold text-ink leading-snug">
+                        {index + 1}. {question.question}
+                      </span>
+                      <span className={`mt-1 block text-sm ${isCorrect ? 'text-slate-body' : 'font-semibold text-red-700'}`}>
+                        {isCorrect ? `${options[userAnswer]} · Correct` : 'Not quite'}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`mt-1 w-4 h-4 shrink-0 text-slate-body transition-transform duration-200 ease-in-out ${isOpen ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen && (
+                    <div id={panelId} className="animate-rise-in motion-reduce:animate-none pb-4 pl-[52px] pr-4">
+                      <ul className="space-y-1 text-sm">
+                        {options.map((option, optIndex) => {
+                          const right = optIndex === question.correctAnswer;
+                          const yours = optIndex === userAnswer;
+                          return (
+                            <li key={optIndex} className={right ? 'font-semibold text-green-700' : yours ? 'font-semibold text-red-700' : 'text-slate-body'}>
+                              {LETTERS[optIndex]}. {option}
+                              {right && ' · Right answer'}
+                              {yours && !right && ' · Your answer'}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {question.explanation && (
+                        <p className="mt-3 text-sm leading-relaxed text-slate-body">
+                          <span className="font-semibold text-ink">Why.</span> {question.explanation}
+                        </p>
+                      )}
                     </div>
                   )}
-                </div>
-              </div>
-            );
-          })}
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
